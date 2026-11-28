@@ -141,6 +141,7 @@ a.card:hover{border-color:var(--ink);transform:translateY(-2px)}
 .opts{display:flex;gap:8px;flex-wrap:wrap}
 .opt{min-width:52px;min-height:48px;padding:0 14px;border-radius:var(--r-btn);border:1px solid var(--border);background:var(--white);font:600 16px/1 var(--body);cursor:pointer}
 .opt[aria-pressed=true]{border:2px solid var(--ink);background:var(--ink);color:var(--white)}
+.opt.soldout{text-decoration:line-through;opacity:.45;cursor:not-allowed}
 .qty{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:var(--r-btn);background:var(--white)}
 .qty button{width:44px;height:46px;border:0;background:none;font-size:20px;cursor:pointer}
 .qty output{min-width:36px;text-align:center;font-weight:700}

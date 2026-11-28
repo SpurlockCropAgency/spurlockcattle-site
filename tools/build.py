@@ -304,7 +304,7 @@ def build_product(p):
     for c in p['colors']:
         for s in p['sizes']:
             variants.append({'@type': 'Product', 'sku': f"{p['id']}-{slug(c['name'])}-{slug(s['name'])}", 'name': f"{p['name']} - {c['name']} / {s['name']}", 'color': c['name'], 'size': s['name'], 'image': absimg(c['img']),
-                             'offers': {'@type': 'Offer', 'url': f"{SITE}/shop/{p['id']}/?color={quote_plus(c['name'])}", 'price': f"{s['price']:.2f}", 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock', 'itemCondition': 'https://schema.org/NewCondition', 'shippingDetails': offer_ship}})
+                             'offers': {'@type': 'Offer', 'url': f"{SITE}/shop/{p['id']}/?color={quote_plus(c['name'])}", 'price': f"{s['price']:.2f}", 'priceCurrency': 'USD', 'availability': 'https://schema.org/OutOfStock' if (p.get('stock') or {}).get(c['name'] + '|' + s['name']) == 0 else 'https://schema.org/InStock', 'itemCondition': 'https://schema.org/NewCondition', 'shippingDetails': offer_ship}})
     ld = {'@context': 'https://schema.org', '@type': 'ProductGroup', 'name': p['name'], 'description': p.get('blurb', ''), 'url': f"{SITE}/shop/{p['id']}/", 'productGroupID': p['id'],
           'brand': {'@type': 'Brand', 'name': 'Spurlock Cattle Co.'}, 'image': [absimg(c['img']) for c in p['colors']], 'variesBy': ['https://schema.org/color', 'https://schema.org/size'], 'hasVariant': variants}
     crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [

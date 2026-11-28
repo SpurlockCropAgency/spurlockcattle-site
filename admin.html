@@ -63,6 +63,58 @@ code{background:#efe6d3;padding:1px 6px;border-radius:4px}
 .modal>div{background:var(--card);border:2px solid var(--black);border-radius:14px;padding:22px;max-width:420px}
 .modal .ctl{justify-content:flex-end;margin-top:16px}
 .muted{color:var(--soft)}
+main.wide{max-width:1240px}
+.pbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.pbar input[type=search]{flex:1 1 200px;width:auto;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;min-height:44px;background:#fff}
+.chipb{min-height:38px;padding:0 14px;border-radius:99px;border:2px solid var(--black);background:transparent;font-weight:700;cursor:pointer;font-size:14px}
+.chipb[aria-pressed=true]{background:var(--black);color:var(--bg)}
+.sheet{overflow-x:auto;border:2px solid var(--black);border-radius:14px;background:var(--card)}
+.sheet table{border-collapse:collapse;width:100%;min-width:980px;font-variant-numeric:tabular-nums}
+.sheet th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);text-align:left;padding:10px 8px;border-bottom:2px solid var(--black);white-space:nowrap;background:var(--card)}
+.sheet td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle;background:var(--card)}
+.sheet tr.prow:hover td,.sheet tr.prow.open td{background:#f7efdc}
+.sheet tr.prow.off td>*{opacity:.6}
+.sheet td input[type=text],.sheet td select{min-height:38px;padding:6px 8px}
+.sheet td.nm{position:sticky;left:0;z-index:1;min-width:250px}
+.sheet td.nm .in{display:flex;gap:8px;align-items:center}
+.sheet td.nm img,.sheet td.nm .ph{width:38px;height:38px;border-radius:6px;object-fit:cover;flex:none;border:1px solid var(--line);background:#fff}
+.sheet td.nm input{font-weight:700}
+.sheet td.pr input{width:84px}
+.sheet td.ct input{width:120px}
+.tg{width:38px;min-height:38px;padding:0;border-radius:8px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:16px}
+.sws{display:flex;gap:3px;align-items:center}
+.sws img{width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:#fff}
+.sws span{font-size:13px;color:var(--soft);margin-left:3px}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:4px 9px;border-radius:99px;border:1.5px solid currentColor;white-space:nowrap}
+.pill.ok{color:var(--green)}.pill.warn{color:#9a6200}.pill.bad{color:var(--red)}.pill.pod,.pill.muted{color:var(--soft)}
+.vary{font-size:13px;color:var(--soft);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
+.onsite{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
+.onsite input{width:20px;height:20px}
+tr.pdet>td{background:#f7efdc!important;padding:4px 14px 18px}
+.pd{display:grid;gap:16px}
+.pd2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pd2 .f{margin:0}
+.pdh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.pdh h3{font-size:18px}
+.mini{overflow-x:auto}
+.mini table{border-collapse:collapse;background:#fff;border:1.5px solid var(--line);border-radius:10px;min-width:0;width:auto}
+.mini th,.mini td{border-bottom:1px solid var(--line);padding:4px;text-align:center;background:#fff;font-size:14px}
+.mini th{font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.05em;padding:6px 4px}
+.mini th:first-child,.mini td:first-child{text-align:left;padding-left:10px}
+.mini input[type=text],.mini input[type=number]{width:64px;min-height:36px;padding:4px;text-align:center}
+.mini .szn{display:flex;gap:2px;align-items:center;justify-content:center}
+.mini .szn input{width:70px;font-weight:700}
+.mini .cn{width:150px!important;text-align:left!important}
+.mini input.zero{border-color:var(--red);color:var(--red);font-weight:700;background:#fde3e3}
+.mini input.low{border-color:#c98a00;background:#fff4d6}
+.mini .tot{font-weight:700;color:var(--soft);padding:0 10px}
+.x{min-height:30px;width:30px;padding:0;border-radius:6px;border:1.5px solid var(--line);background:#fff;color:var(--red);cursor:pointer;font-weight:700}
+.thup{display:block;width:44px;height:44px;border-radius:6px;border:1.5px dashed var(--line);overflow:hidden;cursor:pointer;font-size:11px;line-height:1.1;color:var(--soft);text-align:center;display:grid;place-items:center;background:#fff}
+.thup img{width:100%;height:100%;object-fit:cover}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--soft);margin-top:8px}
+.fillw{display:flex;gap:6px;align-items:center;font-size:14px}
+.fillw input{width:64px!important;min-height:36px;padding:4px;text-align:center}
+@media(max-width:700px){.pd2{grid-template-columns:1fr}.sheet td.nm{min-width:200px}}
 @media(max-width:600px){.row.inline{grid-template-columns:minmax(0,1fr) auto}.top img{height:32px}}
 </style>
 </head>
@@ -171,6 +223,94 @@ const SCHEMA = {
 };
 const TABS = [['cattle', 'Cattle for sale'], ['products', 'Store products'], ['farm', 'Farm page'], ['shipping', 'Shipping & checkout'], ['help', 'Help']];
 
+// ---------- store products sheet (one row per product, opens to sizes, colors and stock) ----------
+const PLUS = /^[2-6]XL$/i;
+const PRESETS = [
+  ['Adult tee', ['S','M','L','XL','2XL','3XL','4XL'], s => PLUS.test(s) ? 27.99 : 24.99],
+  ['Youth tee', ['YXS','YS','YM','YL','YXL'], () => 19.99],
+  ['Onesie', ['0-3 mo','3-6 mo','6-12 mo','12-18 mo','18-24 mo'], () => 15.99],
+  ['One size (hat)', ['One size'], () => 27.99]];
+const openP = new WeakSet(); let pcat = 'All', pq = '';
+const PP = () => files.products.data.products;
+const skey = (c, s) => c + '|' + s;
+const hasCounts = p => p.stock && Object.keys(p.stock).length > 0;
+const countsOn = p => p.fulfill === 'In-house' || hasCounts(p);
+function stockPill(p) {
+  if (!countsOn(p)) return ['pod', 'Made to order'];
+  const st = p.stock || {}, keys = p.colors.flatMap(c => p.sizes.map(s => skey(c.name, s.name))).filter(k => typeof st[k] === 'number');
+  if (!keys.length) return ['muted', 'Not counted'];
+  const tot = keys.reduce((a, k) => a + st[k], 0), zero = keys.filter(k => st[k] === 0).length;
+  if (zero === p.colors.length * p.sizes.length) return ['bad', 'Sold out'];
+  if (zero) return ['warn', `${tot} left · ${zero} sold out`];
+  return ['ok', `${tot} in stock`];
+}
+function priceCell(p, i, plus) {
+  const g = p.sizes.filter(s => PLUS.test(s.name) === plus);
+  if (!g.length) return '<span class="muted">—</span>';
+  if (g.some(s => s.price !== g[0].price)) return `<button class="vary" data-popen="${i}">Varies</button>`;
+  return `<input type="text" inputmode="decimal" id="pg-${i}-${plus ? 'p' : 'b'}" data-pgroup="${i}:${plus ? 'plus' : 'base'}" value="${(+g[0].price).toFixed(2)}" aria-label="${plus ? '2XL and up price' : 'Price'}">`;
+}
+function productsSheet() {
+  const P = PP(), cats = ['All', ...new Set(P.map(p => p.category))];
+  const rows = P.map((p, i) => {
+    if (pcat !== 'All' && p.category !== pcat) return '';
+    const open = openP.has(p), [tone, label] = stockPill(p), first = p.colors[0] && p.colors[0].img;
+    const show = !pq || (p.name || '').toLowerCase().includes(pq);
+    return `<tr class="prow${open ? ' open' : ''}${p.hidden ? ' off' : ''}" data-pi="${i}"${show ? '' : ' hidden'}>
+      <td><button class="tg" data-popen="${i}" aria-expanded="${open}" aria-label="Open ${E(p.name)}">${open ? '▾' : '▸'}</button></td>
+      <td class="nm"><div class="in">${first ? `<img src="${E(pendingPreviews[first] || first)}" alt="">` : '<span class="ph"></span>'}<input type="text" id="pn-${i}" data-p="products.${i}.name" data-file="products" value="${E(p.name)}" aria-label="Product name" placeholder="Product name"></div></td>
+      <td class="ct"><input type="text" id="pc-${i}" data-p="products.${i}.category" data-file="products" list="cats" value="${E(p.category)}" aria-label="Type"></td>
+      <td class="pr" id="prc-${i}-b">${priceCell(p, i, false)}</td>
+      <td class="pr" id="prc-${i}-p">${priceCell(p, i, true)}</td>
+      <td><div class="sws">${p.colors.slice(0, 5).map(c => c.img ? `<img src="${E(pendingPreviews[c.img] || c.img)}" alt="${E(c.name)}" title="${E(c.name)}">` : '').join('')}<span>${p.colors.length}</span></div></td>
+      <td><select id="pf-${i}" data-p="products.${i}.fulfill" data-file="products" aria-label="Who makes it">${['Ninja POD', 'In-house'].map(o => `<option${o === p.fulfill ? ' selected' : ''}>${o}</option>`).join('')}</select></td>
+      <td><span class="pill ${tone}" id="pill-${i}">${E(label)}</span></td>
+      <td><label class="onsite"><input type="checkbox" id="ps-${i}" data-show="${i}"${p.hidden ? '' : ' checked'}>${p.hidden ? 'Hidden' : 'Shown'}</label></td>
+      <td><button class="btn sm" data-pcopy="${i}">Copy</button></td></tr>${open ? productDetail(p, i) : ''}`;
+  }).join('');
+  return `<section class="sec"><div class="pdh"><h2>Store products</h2><button class="btn dark" data-padd>+ Add a new product</button></div>
+    <p class="hint" style="margin:-4px 0 12px">Change names, prices and who makes it right in the row. Tap ▸ to open a product's sizes, colors, photos and stock.</p>
+    <div class="pbar"><input type="search" id="pq" placeholder="Find a product" aria-label="Find a product" value="${E(pq)}">${cats.map(c => `<button class="chipb" data-pcat="${E(c)}" aria-pressed="${c === pcat}">${E(c)}</button>`).join('')}</div>
+    <div class="sheet"><table><thead><tr><th></th><th>Product</th><th>Type</th><th>Price</th><th>2XL+ price</th><th>Colors</th><th>Who makes it</th><th>Stock</th><th>On site</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+}
+function productDetail(p, i) {
+  const base = `products.${i}`, counting = countsOn(p), st = p.stock || {}, n = P => P.length;
+  const sizeHead = p.sizes.map((s, k) => `<th><div class="szn"><input type="text" id="sn-${i}-${k}" data-sname="${i}:${k}" value="${E(s.name)}" aria-label="Size name"><button class="x" data-del="${base}.sizes" data-i="${k}" data-file="products" aria-label="Delete size ${E(s.name)}">✕</button></div></th>`).join('');
+  const priceRow = p.sizes.map((s, k) => `<td><input type="number" step="0.01" min="0" inputmode="decimal" id="sp-${i}-${k}" data-p="${base}.sizes.${k}.price" data-file="products" data-num data-pricecell="${i}" value="${E(s.price)}" aria-label="${E(s.name)} price"></td>`).join('');
+  const colorRows = p.colors.map((c, ci) => {
+    let tot = 0; const cells = counting ? p.sizes.map((s, k) => { const v = st[skey(c.name, s.name)]; if (typeof v === 'number') tot += v;
+      const cls = typeof v !== 'number' ? '' : v === 0 ? 'zero' : v <= 2 ? 'low' : '';
+      return `<td><input type="text" inputmode="numeric" class="${cls}" id="st-${i}-${ci}-${k}" data-stock="${i}" data-c="${ci}" data-s="${k}" value="${typeof v === 'number' ? v : ''}" aria-label="${E(c.name)} ${E(s.name)} on hand"></td>` }).join('') + `<td class="tot" id="tot-${i}-${ci}">${tot}</td>` : '';
+    return `<tr><td><label class="thup" title="${c.img ? 'Replace photo' : 'Add photo'}">${c.img ? `<img src="${E(pendingPreviews[c.img] || c.img)}" alt="">` : 'Add photo'}<input type="file" accept="image/*" hidden data-upload="${base}.colors.${ci}.img" data-file="products"></label></td>
+      <td><input type="text" class="cn" id="cn-${i}-${ci}" data-cname="${i}:${ci}" value="${E(c.name)}" placeholder="Color name" aria-label="Color name"></td>${cells}
+      <td><button class="x" data-del="${base}.colors" data-i="${ci}" data-file="products" aria-label="Delete color ${E(c.name)}">✕</button></td></tr>`;
+  }).join('');
+  return `<tr class="pdet"><td colspan="10"><div class="pd">
+    <div class="pd2">${field(A('blurb', 'Short description'), base + '.blurb', 'products')}${field(A('details', 'Product details', 'Shirt brand, fabric and fit, e.g. Comfort Colors 1717, 100% cotton.'), base + '.details', 'products')}</div>
+    <div><div class="pdh"><h3>Sizes and prices</h3><div class="ctl" style="margin:0"><span class="hint" style="align-self:center">Fill all sizes:</span>${PRESETS.map((pr, k) => `<button class="btn sm" data-preset="${i}:${k}">${pr[0]}</button>`).join('')}</div></div>
+      <div class="mini"><table><tr><th>Size</th>${sizeHead}<th></th></tr><tr><td><strong>Price $</strong></td>${priceRow}<td><button class="btn sm" data-add="${base}.sizes" data-file="products">+ Size</button></td></tr></table></div></div>
+    <div><div class="pdh"><h3>Colors, photos${counting ? ' and stock on hand' : ''}</h3>${counting ? `<div class="fillw"><label for="fill-${i}">Fill empty boxes with</label><input type="text" inputmode="numeric" id="fill-${i}" value="6"><button class="btn sm" data-fill="${i}">Fill</button></div>` : ''}</div>
+      <div class="mini"><table><tr><th>Photo</th><th>Color</th>${counting ? p.sizes.map(s => `<th>${E(s.name)}</th>`).join('') + '<th>Total</th>' : ''}<th></th></tr>${colorRows}</table></div>
+      <div class="ctl"><button class="btn sm" data-add="${base}.colors" data-file="products">+ Add a color</button></div>
+      ${counting ? '<div class="legend"><span><strong style="color:var(--red)">0</strong> = shows Sold out on the site</span><span><strong style="color:#9a6200">1–2</strong> = running low</span><span>Empty box = not counting it (always for sale)</span><span>Counts don\'t go down on their own yet. Lower them after you fill orders.</span></div>' : '<p class="hint" style="margin-top:8px">Ninja POD prints this when someone orders, so there\'s nothing to count. Switch "Who makes it" to In-house if you press it yourself.</p>'}</div>
+    <div class="ctl">${i > 0 ? `<button class="btn sm" data-move="products" data-i="${i}" data-d="-1" data-file="products">↑ Move up</button>` : ''}${i < PP().length - 1 ? `<button class="btn sm" data-move="products" data-i="${i}" data-d="1" data-file="products">↓ Move down</button>` : ''}<button class="btn sm del" data-del="products" data-i="${i}" data-file="products">Delete product</button></div>
+  </div></td></tr>`;
+}
+function stockUI(i) {
+  const p = PP()[i], st = p.stock || {}, [tone, label] = stockPill(p), pill = document.getElementById('pill-' + i);
+  if (pill) { pill.className = 'pill ' + tone; pill.textContent = label }
+  p.colors.forEach((c, ci) => { let tot = 0;
+    p.sizes.forEach((s, k) => { const v = st[skey(c.name, s.name)], el = document.getElementById(`st-${i}-${ci}-${k}`); if (typeof v === 'number') tot += v;
+      if (el) el.className = typeof v !== 'number' ? '' : v === 0 ? 'zero' : v <= 2 ? 'low' : '' });
+    const t = document.getElementById(`tot-${i}-${ci}`); if (t) t.textContent = tot });
+}
+function renameStock(p, fn) { if (!p.stock) return; const n = {}; for (const [k, v] of Object.entries(p.stock)) n[fn(k)] = v; p.stock = n }
+function cleanStock(p) {
+  if (!p.stock) return; const keep = new Set(p.colors.flatMap(c => p.sizes.map(s => skey(c.name, s.name))));
+  for (const k of Object.keys(p.stock)) if (!keep.has(k) || typeof p.stock[k] !== 'number') delete p.stock[k];
+  if (!Object.keys(p.stock).length) delete p.stock;
+}
+
 // ---------- render ----------
 function field(d, p, file) {
   const v = get(root(file), p), id = 'f_' + p.replace(/\./g, '_'), lab = d.label ? `<label for="${id}">${E(d.label)}</label>` : '', hint = d.hint ? `<div class="hint">${E(d.hint)}</div>` : '';
@@ -210,6 +350,7 @@ function render() {
   const anyDirty = dirty('content') || dirty('products');
   let body = '';
   if (tab === 'help') body = HELP;
+  else if (tab === 'products') body = productsSheet();
   else { const s = SCHEMA[tab];
     body = s.sections.map(sec => `<section class="sec">${sec.title ? `<h2>${E(sec.title)}</h2>` : ''}${sec.fields.map(d => field(d, (sec.base ? sec.base + '.' : '') + d.k, s.file)).join('')}</section>`).join('') }
   const cats = [...new Set((files.products.data?.products || []).map(p => p.category))];
@@ -217,7 +358,7 @@ function render() {
       <a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit;background:transparent;border-color:var(--bg);color:var(--bg)" href="/" target="_blank">View site</a>
       <button class="btn sm" id="logout" style="background:transparent;border-color:var(--bg);color:var(--bg)">Log out</button></div>
     <nav class="tabs" role="tablist">${TABS.map(([k, l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === tab}">${l}</button>`).join('')}</nav>
-    <main>${flash ? `<div class="msg ${flash.ok ? 'ok' : 'err'}" role="status">${E(flash.text)}</div>` : ''}${body}</main>
+    <main${tab === 'products' ? ' class="wide"' : ''}>${flash ? `<div class="msg ${flash.ok ? 'ok' : 'err'}" role="status">${E(flash.text)}</div>` : ''}${body}</main>
     <datalist id="cats">${cats.map(c => `<option value="${E(c)}">`).join('')}</datalist>
     <div class="savebar${anyDirty ? ' on' : ''}" id="savebar"><span>You have unsaved changes.</span><button class="btn pink" id="save">Save and publish</button><button class="btn" id="undo" style="background:transparent;color:var(--bg);border-color:var(--bg)">Undo changes</button></div>`;
 }
@@ -244,7 +385,8 @@ function renderLogin(err) {
 const HELP = `<section class="sec"><h2>How this works</h2>
  <p><strong>Save and publish</strong> puts your changes on spurlockcattle.com. They show up in about 1–2 minutes. Refresh the site to see them.</p><p><strong>Every product and every calf gets its own page</strong> (like spurlockcattle.com/shop/hat/). Use those links in Facebook posts and ads so people land right on the item.</p>
  <p><strong>Cattle for sale:</strong> add an animal, upload a photo, and set the status. Mark it <em>Sold</em> to show a pink Sold tag, or tick <em>Hide</em> to take it off the site.</p>
- <p><strong>Store products:</strong> change prices, add or remove colors and sizes, upload product photos, or add a new product. Tick <em>Hide from the store</em> to take something off without deleting it.</p>
+ <p><strong>Store products:</strong> every product is one row. Change the name, type, price and who makes it right in the row. Tap ▸ to open sizes, colors, photos and stock. <em>Copy</em> makes a new product with the same sizes, prices and colors. Untick <em>On site</em> to take something off without deleting it.</p>
+ <p><strong>Stock:</strong> In-house shirts get a box for every color and size. Type how many you have. <strong>0</strong> shows Sold out for that color and size on the site; an empty box means you're not counting it and it's always for sale. Counts don't go down on their own when something sells yet, so lower them after you fill orders.</p>
  <p><strong>Who makes it:</strong> every order shows <em>Ninja POD</em> or <em>In-house</em> for each item so you know who fills it.</p>
  <p><strong>Links in text:</strong> type <code>[Facebook](https://facebook.com/SpurlockCattleCo)</code> to make the word Facebook a link.</p>
  <p><strong>Made a mistake after saving?</strong> Every save is kept in GitHub's history, so ask Claude to roll it back.</p></section>`;
@@ -281,6 +423,34 @@ app.addEventListener('click', async e => {
     if (await confirmBox(`Delete ${name}?`, 'It comes off the site when you save. Until then, Undo changes brings it back.')) { arr.splice(i, 1); rerender() } return }
   if (t.dataset.clear) { set(root(file), t.dataset.clear, ''); return rerender() }
 });
+// ---------- store products sheet events ----------
+app.addEventListener('input', e => {
+  const t = e.target; if (tab !== 'products' || !files.products.data) return; const P = PP();
+  if (t.id === 'pq') { pq = t.value.trim().toLowerCase(); document.querySelectorAll('tr.prow').forEach(r => { const p = P[+r.dataset.pi]; const hide = pq && !(p.name || '').toLowerCase().includes(pq); r.hidden = hide; const d = r.nextElementSibling; if (d && d.classList.contains('pdet')) d.hidden = hide }); return }
+  if (t.dataset.pricecell != null) { const i = +t.dataset.pricecell; ['b', 'p'].forEach(g => { const td = document.getElementById(`prc-${i}-${g}`); if (td) td.innerHTML = priceCell(P[i], i, g === 'p') }); return }
+  if (t.dataset.show != null) { P[+t.dataset.show].hidden = !t.checked; return rerender() }
+  if (t.dataset.pgroup) { const [i, g] = t.dataset.pgroup.split(':'), v = Math.round(parseFloat(t.value) * 100) / 100; if (!(v >= 0)) return;
+    P[+i].sizes.forEach((s, k) => { if (PLUS.test(s.name) === (g === 'plus')) { s.price = v; const el = document.getElementById(`sp-${i}-${k}`); if (el) el.value = v } }); return refreshSavebar() }
+  if (t.dataset.stock != null) { const p = P[+t.dataset.stock], c = p.colors[+t.dataset.c], s = p.sizes[+t.dataset.s], v = t.value.trim(), k = skey(c.name, s.name);
+    p.stock = p.stock || {}; if (v === '') delete p.stock[k]; else { const n = parseInt(v, 10); if (isNaN(n) || n < 0) return; p.stock[k] = n }
+    stockUI(+t.dataset.stock); return refreshSavebar() }
+  if (t.dataset.cname) { const [i, ci] = t.dataset.cname.split(':').map(Number), p = P[i], old = p.colors[ci].name, nu = t.value;
+    renameStock(p, k => { const [c, s] = k.split('|'); return c === old ? skey(nu, s) : k }); p.colors[ci].name = nu; return refreshSavebar() }
+  if (t.dataset.sname) { const [i, si] = t.dataset.sname.split(':').map(Number), p = P[i], old = p.sizes[si].name, nu = t.value;
+    renameStock(p, k => { const [c, s] = k.split('|'); return s === old ? skey(c, nu) : k }); p.sizes[si].name = nu; return refreshSavebar() }
+});
+app.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t || tab !== 'products' || !files.products.data) return; const P = PP();
+  if (t.dataset.pcat) { pcat = t.dataset.pcat; return rerender() }
+  if (t.dataset.popen != null) { const p = P[+t.dataset.popen]; openP.has(p) ? openP.delete(p) : openP.add(p); return rerender() }
+  if (t.dataset.padd != null) { const p = defFor('products').blank(); p.fulfill = 'In-house'; p.hidden = true; P.unshift(p); openP.add(p); pcat = 'All'; pq = '';
+    flash = {ok: true, text: 'New product added at the top. It stays hidden until you tick On site.'}; return rerender() }
+  if (t.dataset.pcopy != null) { const i = +t.dataset.pcopy, c = JSON.parse(JSON.stringify(P[i])); c.id = ''; c.name = (c.name || 'Product') + ' (copy)'; c.hidden = true; delete c.stock;
+    P.splice(i + 1, 0, c); openP.add(c); flash = {ok: true, text: `Copied. "${c.name}" is hidden until you tick On site. Change its name and photos, then save.`}; return rerender() }
+  if (t.dataset.preset) { const [i, k] = t.dataset.preset.split(':').map(Number), [, names, fn] = PRESETS[k]; P[i].sizes = names.map(n => ({name: n, price: fn(n)})); return rerender() }
+  if (t.dataset.fill != null) { const i = +t.dataset.fill, p = P[i], n = parseInt(document.getElementById('fill-' + i).value, 10); if (isNaN(n) || n < 0) return;
+    p.stock = p.stock || {}; p.colors.forEach(c => p.sizes.forEach(s => { const k = skey(c.name, s.name); if (typeof p.stock[k] !== 'number') p.stock[k] = n })); return rerender() }
+});
 function confirmBox(title, text) {
   return new Promise(res => { const m = document.createElement('div'); m.className = 'modal';
     m.innerHTML = `<div role="dialog" aria-modal="true"><h3>${E(title)}</h3><p class="muted">${E(text)}</p><div class="ctl"><button class="btn" data-a="0">Cancel</button><button class="btn dark" data-a="1">Delete</button></div></div>`;
@@ -290,6 +460,7 @@ function confirmBox(title, text) {
 function validateProducts() {
   const P = files.products.data.products, ids = new Set();
   for (const p of P) {
+    cleanStock(p);
     if (!p.name.trim()) return 'Every product needs a name.';
     if (!p.id) { let base = p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'product', id = base, n = 2; while (P.some(q => q !== p && q.id === id)) id = base + '-' + n++; p.id = id }
     if (ids.has(p.id)) return `Two products share the id "${p.id}".`; ids.add(p.id);
