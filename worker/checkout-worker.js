@@ -40,7 +40,7 @@ export default {
 
     for (let i = 0; i < items.length; i++) {
       const it = items[i] || {};
-      const p = catalog.products.find(p => p.id === it.id);
+      const p = catalog.products.find(p => p.id === it.id && !p.hidden);
       const size = p && p.sizes.find(s => s.name === it.size);
       const color = p && p.colors.find(c => c.name === it.color);
       const qty = Math.max(1, Math.min(20, parseInt(it.qty, 10) || 1));

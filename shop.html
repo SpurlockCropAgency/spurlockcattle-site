@@ -270,7 +270,7 @@ async function checkout() {
 
 $('yr').textContent = new Date().getFullYear();
 fetch('products.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
-  DATA = d; renderGrid(); renderCart();
+  d.products = d.products.filter(p => !p.hidden); DATA = d; renderGrid(); renderCart();
   const s = d.shipping; $('shipline').textContent = s.freeOver ? `Free shipping over $${s.freeOver}` : 'Shipping';
   $('shipnote').textContent = `${money(s.flatRate)} flat-rate shipping in the U.S.` + (s.freeOver ? `, free on orders of $${s.freeOver} or more.` : '.');
   const q = new URLSearchParams(location.search).get('p'); if (q && find(q)) openProduct(q);

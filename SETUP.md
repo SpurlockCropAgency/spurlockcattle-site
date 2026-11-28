@@ -1,5 +1,10 @@
 # Spurlock Cattle Co. site: how it works
 
+## Admin page: spurlockcattle.com/admin.html
+Edit cattle for sale, store products, prices, photos, shipping and all farm page text, then click **Save and publish**.
+Log in with a GitHub fine-grained token: Only select repositories, pick `spurlockcattle-site`, and set Contents to Read and write.
+Farm page text lives in `content.json`; the store lives in `products.json`. Uploaded photos go in `images/uploads/`.
+
 - **Website:** `index.html` (home), `shop.html` (store), `thanks.html` (after payment)
 - **Products and prices:** `products.json`. Change a price here and both the shop and the checkout use the new price.
   - `fulfill` is `"Ninja POD"` or `"In-house"`. It prints on every order, so you know who makes each item.

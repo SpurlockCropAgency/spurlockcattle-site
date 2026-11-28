@@ -1,0 +1,157 @@
+{
+ "tagline": "We believe in quality, not quantity",
+ "announcement": "",
+ "about": {
+  "title": "A family herd in Union County",
+  "paragraphs": [
+   "Spurlock Cattle Co. is a small family cattle operation on Claibourne Road outside Marysville, Ohio. We keep the herd small on purpose, so every calf gets looked at, handled and fed by family.",
+   "Our calves are born on the farm each winter and raised on pasture through the summer. We raise show steers and feeder calves for youth exhibitors and cattle folks who want a calf with a good disposition and the build to compete. When a calf leaves our place, we want you to be proud to lead it into the ring.",
+   "Records for every animal, from breeding and calving to health and weights, are kept in [Crop Tools Farm Manager](https://croptools.net), so we can tell you the story behind any calf you are looking at."
+  ],
+  "facts": [
+   {
+    "label": "Location",
+    "value": "Marysville, Ohio"
+   },
+   {
+    "label": "What we raise",
+    "value": "Show steers and feeder calves"
+   },
+   {
+    "label": "Calving",
+    "value": "Winter-born calves, raised on pasture"
+   },
+   {
+    "label": "Run by",
+    "value": "The Spurlock family"
+   }
+  ],
+  "motto": "Quality, not quantity.",
+  "mottoNote": "Fewer head, more attention, and calves we stand behind."
+ },
+ "cattle": {
+  "intro": "We sell a handful of calves each year, private treaty and first come, first served. Reach out early if you are looking for a project calf for next season.",
+  "types": [
+   {
+    "title": "Show steers",
+    "text": "Docile, well-started steers with the look and the build for county fair and jackpot shows."
+   },
+   {
+    "title": "Feeder calves",
+    "text": "Calves sized right for beef feeder classes. Our families have done well with them at the fair."
+   },
+   {
+    "title": "Raised at home",
+    "text": "Born, raised and handled on our farm, with full breeding and health records for each calf."
+   }
+  ],
+  "listTitle": "Cattle for sale",
+  "listings": [
+   {
+    "title": "January-born steer",
+    "status": "Ask about availability",
+    "photo": "",
+    "hidden": false,
+    "details": [
+     {
+      "label": "Breeding",
+      "value": "Fu Man Chu × Lovin' the Business"
+     },
+     {
+      "label": "Born",
+      "value": "January"
+     },
+     {
+      "label": "Notes",
+      "value": "Show steer prospect looking for a new home"
+     }
+    ]
+   },
+   {
+    "title": "Fur Trader steer",
+    "status": "Ask about availability",
+    "photo": "",
+    "hidden": false,
+    "details": [
+     {
+      "label": "Sire",
+      "value": "Fur Trader"
+     },
+     {
+      "label": "Disposition",
+      "value": "Super calm, easy to work with"
+     },
+     {
+      "label": "Notes",
+      "value": "Hair and bone to go with it"
+     }
+    ]
+   }
+  ],
+  "note": "Availability changes quickly. Call or message us for the calves we have right now, and follow us on Facebook for new listings."
+ },
+ "show": {
+  "title": "In the show ring",
+  "paragraphs": [
+   "At the 2026 Richwood Independent Fair, our kids led Spurlock-raised feeder calves to the Grand Champion Beef Feeder banner. We are proud of their hard work and their showmanship.",
+   "Showing cattle teaches responsibility, patience and hard work. If your family is new to it, we are glad to talk through picking a calf, feeding and getting ready for fair."
+  ],
+  "seasons": [
+   {
+    "when": "Winter",
+    "text": "Calving season. New calves arrive in the barn, usually December and January."
+   },
+   {
+    "when": "Spring",
+    "text": "Pairs head out to grass and calves get their first halter time."
+   },
+   {
+    "when": "Summer",
+    "text": "Pasture, walking calves, and getting project calves ready for fair season."
+   },
+   {
+    "when": "Fall",
+    "text": "Fair banners, weaning, and picking out next year's show prospects."
+   }
+  ]
+ },
+ "bandText": "Raised right here in Ohio.",
+ "store": {
+  "intro": "Wear the brand. Tees, youth shirts, baby onesies, hats and coolers, made to order in the USA and shipped to your door.",
+  "featured": [
+   {
+    "product": "ice-cream-drip-tee",
+    "title": "Ice Cream Drip Tee",
+    "text": "Our steer, dipped in ice cream. Adult and youth sizes.",
+    "photo": "images/photos/kids-ice-cream-tees.jpg"
+   },
+   {
+    "product": "scc-barn-before-breakfast",
+    "title": "Barn Before Breakfast",
+    "text": "A tee for the early risers. Chores come first.",
+    "photo": "images/photos/barn-before-breakfast.jpg"
+   },
+   {
+    "product": "scc-little-feed-crew-baby-onesie",
+    "title": "Baby onesies",
+    "text": "Ice cream and Little Feed Crew onesies for the littlest cattle fans.",
+    "photo": "images/photos/baby-onesie.jpg"
+   },
+   {
+    "product": "scc-homegrown-ohio",
+    "title": "Homegrown Ohio Tee",
+    "text": "For anyone proud of where their beef comes from.",
+    "photo": "images/photos/homegrown-ohio-dad.jpg"
+   }
+  ]
+ },
+ "contact": {
+  "intro": "Looking for a calf, have a question about the store, or want to come see the herd? Give us a call or send a note.",
+  "address1": "24084 Claibourne Rd",
+  "address2": "Marysville, OH 43040",
+  "phone": "(937) 243-1840",
+  "email": "spurlock.113@gmail.com",
+  "facebook": "https://www.facebook.com/SpurlockCattleCo/",
+  "note": "Visits by appointment, please call ahead."
+ }
+}

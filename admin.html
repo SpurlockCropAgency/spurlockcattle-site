@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin | Spurlock Cattle Co.</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Rokkitt:wght@800;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4eddc;--card:#fffaf0;--ink:#1b1712;--soft:#5c5246;--line:#d9cdb4;--black:#141210;--pink:#e2407f;--green:#3f6b2a;--red:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3{font-family:Rokkitt,Georgia,serif;text-transform:uppercase;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.top{position:sticky;top:0;z-index:10;background:var(--black);color:var(--bg);display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.top img{height:40px}
+.top .sp{flex:1}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:var(--card);border-bottom:2px solid var(--black);position:sticky;top:60px;z-index:9}
+.tab{flex:none;min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--black);background:transparent;font-weight:700;cursor:pointer}
+.tab[aria-selected=true]{background:var(--black);color:var(--bg)}
+main{max-width:860px;margin:0 auto;padding:20px 16px 120px}
+.sec{background:var(--card);border:2px solid var(--black);border-radius:14px;padding:18px;margin-bottom:18px}
+.sec>h2{font-size:24px;margin-bottom:12px}
+.f{display:grid;gap:6px;margin-bottom:14px}
+.f>label{font-weight:700}
+.hint{color:var(--soft);font-size:14px}
+input[type=text],input[type=number],input[type=url],input[type=email],select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-height:44px}
+textarea{min-height:96px;resize:vertical}
+.chk{display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px}
+.chk input{width:22px;height:22px}
+.rows{display:grid;gap:10px}
+.row{border:1.5px solid var(--line);border-radius:10px;padding:12px;background:#fffdf8}
+.row.inline{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr)) auto;gap:8px;align-items:end;padding:8px}
+.row.inline .f{margin:0}
+details.row>summary{cursor:pointer;font-weight:700;font-size:18px;min-height:40px;display:flex;align-items:center;gap:10px;list-style:none}
+details.row>summary::before{content:"▸";transition:transform .15s}
+details.row[open]>summary::before{transform:rotate(90deg)}
+details.row>summary .tag{font-size:13px;font-weight:700;background:var(--line);padding:2px 8px;border-radius:99px}
+details.row>summary .tag.off{background:var(--pink);color:#fff}
+details.row[open]>summary{margin-bottom:12px}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--black);background:var(--card);font-weight:700;cursor:pointer}
+.btn.dark{background:var(--black);color:var(--bg)}
+.btn.pink{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.sm{min-height:36px;padding:0 10px;font-size:14px}
+.btn.del{border-color:var(--red);color:var(--red)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.img{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.img img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1.5px solid var(--line);background:#fff}
+.img .noimg{width:96px;height:96px;border-radius:8px;border:1.5px dashed var(--line);display:grid;place-items:center;color:var(--soft);font-size:13px;text-align:center}
+.savebar{position:fixed;left:0;right:0;bottom:0;background:var(--black);color:var(--bg);padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;z-index:20;transform:translateY(110%);transition:transform .2s}
+.savebar.on{transform:none}
+.msg{padding:12px 14px;border-radius:10px;margin-bottom:16px;font-weight:600}
+.msg.ok{background:#e3f0da;border:1.5px solid var(--green)}
+.msg.err{background:#fde3e3;border:1.5px solid var(--red)}
+.login{max-width:560px;margin:40px auto;padding:0 16px}
+.login .sec{padding:24px}
+.login ol{padding-left:22px}.login li{margin-bottom:8px}
+code{background:#efe6d3;padding:1px 6px;border-radius:4px}
+.modal{position:fixed;inset:0;background:rgba(20,18,16,.6);display:grid;place-items:center;z-index:30;padding:16px}
+.modal>div{background:var(--card);border:2px solid var(--black);border-radius:14px;padding:22px;max-width:420px}
+.modal .ctl{justify-content:flex-end;margin-top:16px}
+.muted{color:var(--soft)}
+@media(max-width:600px){.row.inline{grid-template-columns:minmax(0,1fr) auto}.top img{height:32px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+const OWNER = 'SpurlockCropAgency', REPO = 'spurlockcattle-site', BRANCH = 'main';
+const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+const app = document.getElementById('app');
+const E = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token = ''; try { token = localStorage.getItem('scc-admin-token') || '' } catch (e) {}
+const files = {content: {path: 'content.json'}, products: {path: 'products.json'}};
+let tab = 'cattle', flash = null, pendingPreviews = {};
+
+// ---------- GitHub ----------
+async function gh(url, opts = {}) {
+  const r = await fetch(url.startsWith('http') ? url : API + url, {...opts, headers: {Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', ...(opts.headers || {})}});
+  if (!r.ok) { let m = r.status + ''; try { m = (await r.json()).message || m } catch (e) {} const err = new Error(m); err.status = r.status; throw err }
+  return r.status === 204 ? null : r.json();
+}
+const b64enc = s => btoa(unescape(encodeURIComponent(s)));
+const b64dec = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
+async function loadFile(key) {
+  const j = await gh(`/contents/${files[key].path}?ref=${BRANCH}&t=${Date.now()}`);
+  files[key].sha = j.sha; files[key].data = JSON.parse(b64dec(j.content)); files[key].saved = JSON.stringify(files[key].data);
+}
+async function saveFile(key, message) {
+  const f = files[key];
+  const j = await gh(`/contents/${f.path}`, {method: 'PUT', body: JSON.stringify({message, branch: BRANCH, sha: f.sha, content: b64enc(JSON.stringify(f.data, null, 1) + '\n')})});
+  f.sha = j.content.sha; f.saved = JSON.stringify(f.data);
+}
+async function uploadImage(file) {
+  const blob = await shrink(file, 1400);
+  const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result.split(',')[1]); fr.readAsDataURL(blob) });
+  const d = new Date(), stamp = d.toISOString().replace(/[-:T]/g, '').slice(0, 14);
+  const name = file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'photo';
+  const path = `images/uploads/${stamp}-${name}.jpg`;
+  await gh(`/contents/${path}`, {method: 'PUT', body: JSON.stringify({message: 'Upload photo ' + path, branch: BRANCH, content: b64})});
+  pendingPreviews[path] = URL.createObjectURL(blob);
+  return path;
+}
+function shrink(file, max) {
+  return new Promise((res, rej) => {
+    const img = new Image(); img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? res(b) : rej(new Error('Could not read that photo')), 'image/jpeg', .82);
+    }; img.onerror = () => rej(new Error('That file is not a photo this browser can read (try JPG or PNG)')); img.src = URL.createObjectURL(file);
+  });
+}
+
+// ---------- paths ----------
+const get = (o, p) => p.split('.').reduce((a, k) => a == null ? a : a[k], o);
+function set(o, p, v) { const ks = p.split('.'), last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v }
+const root = key => files[key].data;
+const dirty = key => files[key].data && JSON.stringify(files[key].data) !== files[key].saved;
+
+// ---------- schemas ----------
+const T = (k, label, hint) => ({k, t: 'text', label, hint});
+const A = (k, label, hint) => ({k, t: 'textarea', label, hint});
+const STATUSES = ['Available', 'Ask about availability', 'Pending', 'Sold'];
+const linkHint = 'To add a link, type [words to show](https://website.com)';
+const SCHEMA = {
+  cattle: {file: 'content', sections: [
+    {title: 'Cattle for sale', base: 'cattle', fields: [
+      T('listTitle', 'Heading above the list'),
+      {k: 'listings', t: 'rows', label: 'Listings', add: 'Add an animal', summary: r => [r.title || 'New listing', r.status, r.hidden ? 'hidden' : ''],
+        blank: () => ({title: '', status: 'Available', photo: '', hidden: false, details: [{label: 'Born', value: ''}, {label: 'Sire', value: ''}, {label: 'Notes', value: ''}]}),
+        fields: [T('title', 'Name or description', 'Example: March heifer, Monopoly x Who Made Who'), {k: 'status', t: 'select', label: 'Status', options: STATUSES},
+          {k: 'photo', t: 'image', label: 'Photo'}, {k: 'hidden', t: 'check', label: 'Hide this listing from the website'},
+          {k: 'details', t: 'rows', inline: true, label: 'Details', add: 'Add a detail', blank: () => ({label: '', value: ''}), fields: [T('label', 'Label'), T('value', 'Value')]}]},
+      A('note', 'Note under the list', linkHint)]}]},
+  farm: {file: 'content', sections: [
+    {title: 'Top of the page', fields: [T('tagline', 'Tagline under the logo'), T('announcement', 'Announcement bar (optional)', 'Shows a pink bar at the very top. Leave empty to hide it. ' + linkHint)]},
+    {title: 'Our Farm', base: 'about', fields: [T('title', 'Heading'), {k: 'paragraphs', t: 'list', label: 'Paragraphs', add: 'Add a paragraph', item: {t: 'textarea'}, hint: linkHint},
+      {k: 'facts', t: 'rows', inline: true, label: 'Quick facts', add: 'Add a fact', blank: () => ({label: '', value: ''}), fields: [T('label', 'Label'), T('value', 'Value')]},
+      T('motto', 'Black box heading'), T('mottoNote', 'Black box text')]},
+    {title: 'Cattle section', base: 'cattle', fields: [A('intro', 'Intro text', linkHint),
+      {k: 'types', t: 'rows', label: 'What we raise (cards)', add: 'Add a card', blank: () => ({title: '', text: ''}), summary: r => [r.title || 'New card'], fields: [T('title', 'Title'), A('text', 'Text')]}]},
+    {title: 'Show ring', base: 'show', fields: [T('title', 'Heading'), {k: 'paragraphs', t: 'list', label: 'Paragraphs', add: 'Add a paragraph', item: {t: 'textarea'}, hint: 'Put your newest show results in the first paragraph.'},
+      {k: 'seasons', t: 'rows', inline: true, label: 'A year on the farm', add: 'Add a season', blank: () => ({when: '', text: ''}), fields: [T('when', 'Season'), T('text', 'Text')]}]},
+    {title: 'Barn photo banner', fields: [T('bandText', 'Words on the barn photo')]},
+    {title: 'Store section on the home page', base: 'store', fields: [A('intro', 'Intro text'),
+      {k: 'featured', t: 'rows', label: 'Featured products (4 look best)', add: 'Add a featured product', summary: r => [r.title || 'New item'], blank: () => ({product: '', title: '', text: '', photo: ''}),
+        fields: [{k: 'product', t: 'product', label: 'Links to product'}, T('title', 'Title'), A('text', 'Text'), {k: 'photo', t: 'image', label: 'Photo', hint: 'Leave empty to use the product photo.'}]}]},
+    {title: 'Contact', base: 'contact', fields: [A('intro', 'Intro text'), T('address1', 'Address line 1'), T('address2', 'Address line 2'), T('phone', 'Phone'), T('email', 'Email', 'Contact form messages go here.'), T('facebook', 'Facebook link'), T('note', 'Small note')]}]},
+  products: {file: 'products', sections: [
+    {title: 'Store products', fields: [
+      {k: 'products', t: 'rows', label: '', add: 'Add a new product', newProduct: true, summary: r => [r.name || 'New product', r.category, r.hidden ? 'hidden' : '', '$' + (r.sizes && r.sizes.length ? Math.min(...r.sizes.map(s => +s.price || 0)).toFixed(2) : '0.00')],
+        blank: () => ({id: '', name: '', category: 'Tees', blurb: '', fulfill: 'Ninja POD', hidden: false, colors: [{name: '', img: ''}], sizes: ['S','M','L','XL'].map(n => ({name: n, price: 24.99})).concat(['2XL','3XL','4XL'].map(n => ({name: n, price: 27.99})))}),
+        fields: [T('name', 'Product name'), {k: 'category', t: 'text', label: 'Category', list: 'cats', hint: 'Tees, Kids, Baby, Hats & gear, or a new one'}, A('blurb', 'Short description'),
+          {k: 'fulfill', t: 'select', label: 'Who makes it', options: ['Ninja POD', 'In-house']},
+          {k: 'hidden', t: 'check', label: 'Hide from the store (sold out or retired)'},
+          {k: 'sizes', t: 'rows', inline: true, label: 'Sizes and prices', add: 'Add a size', blank: () => ({name: '', price: 0}), fields: [T('name', 'Size'), {k: 'price', t: 'number', label: 'Price ($)'}]},
+          {k: 'colors', t: 'rows', label: 'Colors and photos', add: 'Add a color', summary: r => [r.name || 'New color'], blank: () => ({name: '', img: ''}), fields: [T('name', 'Color name'), {k: 'img', t: 'image', label: 'Photo'}]}]}]}]},
+  shipping: {file: 'products', sections: [
+    {title: 'Shipping', base: 'shipping', fields: [{k: 'flatRate', t: 'number', label: 'Flat shipping rate ($)'}, {k: 'freeOver', t: 'number', label: 'Free shipping when the order is at least ($)', hint: 'Set to 0 to never give free shipping.'}]}]},
+};
+const TABS = [['cattle', 'Cattle for sale'], ['products', 'Store products'], ['farm', 'Farm page'], ['shipping', 'Shipping'], ['help', 'Help']];
+
+// ---------- render ----------
+function field(d, p, file) {
+  const v = get(root(file), p), id = 'f_' + p.replace(/\./g, '_'), lab = d.label ? `<label for="${id}">${E(d.label)}</label>` : '', hint = d.hint ? `<div class="hint">${E(d.hint)}</div>` : '';
+  const at = `id="${id}" data-p="${E(p)}" data-file="${file}"`;
+  switch (d.t) {
+    case 'text': return `<div class="f">${lab}<input type="text" ${at} value="${E(v)}"${d.list ? ` list="${d.list}"` : ''}>${hint}</div>`;
+    case 'number': return `<div class="f">${lab}<input type="number" step="0.01" min="0" inputmode="decimal" ${at} data-num value="${E(v)}">${hint}</div>`;
+    case 'textarea': return `<div class="f">${lab}<textarea ${at}>${E(v)}</textarea>${hint}</div>`;
+    case 'select': return `<div class="f">${lab}<select ${at}>${d.options.map(o => `<option${o === v ? ' selected' : ''}>${E(o)}</option>`).join('')}</select>${hint}</div>`;
+    case 'product': return `<div class="f">${lab}<select ${at}><option value="">(none)</option>${(files.products.data?.products || []).map(o => `<option value="${E(o.id)}"${o.id === v ? ' selected' : ''}>${E(o.name)}</option>`).join('')}</select>${hint}</div>`;
+    case 'check': return `<label class="chk"><input type="checkbox" ${at} data-check${v ? ' checked' : ''}>${E(d.label)}</label>`;
+    case 'image': { const src = pendingPreviews[v] || v;
+      return `<div class="f">${lab}<div class="img">${v ? `<img src="${E(src)}" alt="">` : '<div class="noimg">No photo</div>'}
+        <label class="btn sm" style="display:inline-flex;align-items:center">${v ? 'Replace photo' : 'Upload photo'}<input type="file" accept="image/*" hidden data-upload="${E(p)}" data-file="${file}"></label>
+        ${v ? `<button class="btn sm del" data-clear="${E(p)}" data-file="${file}">Remove photo</button>` : ''}</div>${hint}</div>` }
+    case 'list': { const arr = v || [];
+      return `<div class="f">${lab}${hint}<div class="rows">${arr.map((_, i) => `<div class="row">${field(d.item, p + '.' + i, file)}${ctl(p, i, arr.length, file)}</div>`).join('')}</div>
+        <div><button class="btn sm" data-add="${E(p)}" data-file="${file}" data-blank="">+ ${E(d.add)}</button></div></div>` }
+    case 'rows': { const arr = v || [];
+      const body = (r, i) => d.fields.map(sd => field(sd, p + '.' + i + '.' + sd.k, file)).join('');
+      return `<div class="f">${lab}${hint}<div class="rows">${arr.map((r, i) => d.inline
+          ? `<div class="row inline">${body(r, i)}${ctl(p, i, arr.length, file, true)}</div>`
+          : `<details class="row"${openRows.has(p + '.' + i) || !d.summary(r)[0] || /^New /.test(d.summary(r)[0]) ? ' open' : ''} data-row="${E(p + '.' + i)}"><summary>${d.summary(r).filter(Boolean).map((s, j) => j ? `<span class="tag${s === 'hidden' || s === 'Sold' ? ' off' : ''}">${E(s)}</span>` : E(s)).join(' ')}</summary>${body(r, i)}${ctl(p, i, arr.length, file)}</details>`).join('')}</div>
+        <div><button class="btn sm" data-add="${E(p)}" data-file="${file}">+ ${E(d.add)}</button></div></div>` }
+  }
+  return '';
+}
+const ctl = (p, i, n, file, compact) => `<div class="ctl">${i > 0 ? `<button class="btn sm" data-move="${E(p)}" data-i="${i}" data-d="-1" data-file="${file}" aria-label="Move up">↑${compact ? '' : ' Up'}</button>` : ''}${i < n - 1 ? `<button class="btn sm" data-move="${E(p)}" data-i="${i}" data-d="1" data-file="${file}" aria-label="Move down">↓${compact ? '' : ' Down'}</button>` : ''}<button class="btn sm del" data-del="${E(p)}" data-i="${i}" data-file="${file}">${compact ? '✕' : 'Delete'}</button></div>`;
+const openRows = new Set();
+const blanks = {};
+function collectBlanks(fields, base) { fields.forEach(d => { const p = base ? base + '.' + d.k : d.k; if (d.t === 'rows' || d.t === 'list') { blanks[p.replace(/\.\d+\./g, '.*.')] = d; } if (d.fields) collectBlanks(d.fields, p + '.*') }) }
+Object.values(SCHEMA).forEach(s => s.sections.forEach(sec => collectBlanks(sec.fields, sec.base || '')));
+const defFor = p => blanks[p.replace(/\.\d+(?=\.|$)/g, '.*')];
+
+function render() {
+  if (!token || !files.content.data) return renderLogin();
+  const anyDirty = dirty('content') || dirty('products');
+  let body = '';
+  if (tab === 'help') body = HELP;
+  else { const s = SCHEMA[tab];
+    body = s.sections.map(sec => `<section class="sec">${sec.title ? `<h2>${E(sec.title)}</h2>` : ''}${sec.fields.map(d => field(d, (sec.base ? sec.base + '.' : '') + d.k, s.file)).join('')}</section>`).join('') }
+  const cats = [...new Set((files.products.data?.products || []).map(p => p.category))];
+  app.innerHTML = `<div class="top"><img src="images/brand/logo-badge-cream.png" alt="Spurlock Cattle Co."><strong>Website admin</strong><span class="sp"></span>
+      <a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit;background:transparent;border-color:var(--bg);color:var(--bg)" href="index.html" target="_blank">View site</a>
+      <button class="btn sm" id="logout" style="background:transparent;border-color:var(--bg);color:var(--bg)">Log out</button></div>
+    <nav class="tabs" role="tablist">${TABS.map(([k, l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === tab}">${l}</button>`).join('')}</nav>
+    <main>${flash ? `<div class="msg ${flash.ok ? 'ok' : 'err'}" role="status">${E(flash.text)}</div>` : ''}${body}</main>
+    <datalist id="cats">${cats.map(c => `<option value="${E(c)}">`).join('')}</datalist>
+    <div class="savebar${anyDirty ? ' on' : ''}" id="savebar"><span>You have unsaved changes.</span><button class="btn pink" id="save">Save and publish</button><button class="btn" id="undo" style="background:transparent;color:var(--bg);border-color:var(--bg)">Undo changes</button></div>`;
+}
+function refreshSavebar() { const on = dirty('content') || dirty('products'); document.getElementById('savebar')?.classList.toggle('on', on) }
+function rerender() { const y = scrollY; document.querySelectorAll('details[data-row]').forEach(d => d.open ? openRows.add(d.dataset.row) : openRows.delete(d.dataset.row)); render(); scrollTo(0, y) }
+
+function renderLogin(err) {
+  app.innerHTML = `<div class="login"><div style="text-align:center;margin-bottom:18px"><img src="images/brand/logo-badge-black.png" alt="Spurlock Cattle Co." style="width:220px"></div>
+  <div class="sec"><h2 style="margin-bottom:10px">Website admin</h2>
+  ${err ? `<div class="msg err">${E(err)}</div>` : ''}
+  <div class="f"><label for="tok">Your admin key</label><input type="text" id="tok" autocomplete="off" spellcheck="false" placeholder="github_pat_..."></div>
+  <button class="btn dark" id="login" style="width:100%">Log in</button>
+  <p class="hint" style="margin-top:12px">Your key stays on this device only. Use a phone or computer only you use.</p>
+  <details style="margin-top:14px"><summary style="font-weight:700;cursor:pointer">First time? How to get your admin key</summary>
+  <ol style="margin-top:10px">
+   <li>On a computer, go to <strong>github.com</strong> (signed in as SpurlockCropAgency) and open <strong>github.com/settings/personal-access-tokens/new</strong>.</li>
+   <li><strong>Token name:</strong> <code>Spurlock website admin</code>. <strong>Expiration:</strong> pick 1 year.</li>
+   <li><strong>Repository access:</strong> choose <em>Only select repositories</em>, then pick <code>spurlockcattle-site</code>.</li>
+   <li><strong>Permissions → Repository permissions → Contents:</strong> set to <em>Read and write</em>.</li>
+   <li>Click <strong>Generate token</strong>, copy it, and paste it above. Save it in your phone's notes or password app so you can log in on your phone too.</li>
+  </ol></details></div></div>`;
+}
+
+const HELP = `<section class="sec"><h2>How this works</h2>
+ <p><strong>Save and publish</strong> puts your changes on spurlockcattle.com. They show up in about a minute. Refresh the site to see them.</p>
+ <p><strong>Cattle for sale:</strong> add an animal, upload a photo, and set the status. Mark it <em>Sold</em> to show a pink Sold tag, or tick <em>Hide</em> to take it off the site.</p>
+ <p><strong>Store products:</strong> change prices, add or remove colors and sizes, upload product photos, or add a new product. Tick <em>Hide from the store</em> to take something off without deleting it.</p>
+ <p><strong>Who makes it:</strong> every order shows <em>Ninja POD</em> or <em>In-house</em> for each item so you know who fills it.</p>
+ <p><strong>Links in text:</strong> type <code>[Facebook](https://facebook.com/SpurlockCattleCo)</code> to make the word Facebook a link.</p>
+ <p><strong>Made a mistake after saving?</strong> Every save is kept in GitHub's history, so ask Claude to roll it back.</p></section>`;
+
+// ---------- events ----------
+app.addEventListener('input', e => {
+  const t = e.target; if (!t.dataset.p) return;
+  let v = t.dataset.check != null ? t.checked : t.value; if (t.dataset.num != null) v = t.value === '' ? 0 : Math.round(parseFloat(t.value) * 100) / 100;
+  set(root(t.dataset.file), t.dataset.p, v);
+  if (t.tagName === 'SELECT' || t.type === 'checkbox') rerender(); else refreshSavebar();
+});
+app.addEventListener('change', async e => {
+  const t = e.target; if (!t.dataset.upload || !t.files[0]) return;
+  const lab = t.closest('label'); lab.firstChild.textContent = 'Uploading…';
+  try { const path = await uploadImage(t.files[0]); set(root(t.dataset.file), t.dataset.upload, path); flash = {ok: true, text: 'Photo uploaded. Click "Save and publish" to put it on the site.'} }
+  catch (err) { flash = {ok: false, text: 'Photo upload failed: ' + err.message} }
+  rerender();
+});
+app.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'login') return login(document.getElementById('tok').value.trim());
+  if (t.id === 'logout') { try { localStorage.removeItem('scc-admin-token') } catch (e) {} token = ''; files.content.data = null; return renderLogin() }
+  if (t.dataset.tab) { tab = t.dataset.tab; flash = null; render(); scrollTo(0, 0); return }
+  if (t.id === 'undo') { ['content', 'products'].forEach(k => files[k].data = JSON.parse(files[k].saved)); flash = {ok: true, text: 'Changes undone.'}; return rerender() }
+  if (t.id === 'save') return save(t);
+  const file = t.dataset.file;
+  if (t.dataset.add) { const d = defFor(t.dataset.add); const arr = get(root(file), t.dataset.add);
+    let item = d.blank ? d.blank() : '';
+    if (d.newProduct) item.id = '';
+    arr.push(item); openRows.add(t.dataset.add + '.' + (arr.length - 1)); return rerender() }
+  if (t.dataset.move) { const arr = get(root(file), t.dataset.move), i = +t.dataset.i, j = i + +t.dataset.d; [arr[i], arr[j]] = [arr[j], arr[i]]; return rerender() }
+  if (t.dataset.del) { const arr = get(root(file), t.dataset.del), i = +t.dataset.i;
+    const item = arr[i], name = typeof item === 'object' ? (item.name || item.title || item.label || 'this item') : 'this paragraph';
+    if (await confirmBox(`Delete ${name}?`, 'It comes off the site when you save. Until then, Undo changes brings it back.')) { arr.splice(i, 1); rerender() } return }
+  if (t.dataset.clear) { set(root(file), t.dataset.clear, ''); return rerender() }
+});
+function confirmBox(title, text) {
+  return new Promise(res => { const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div role="dialog" aria-modal="true"><h3>${E(title)}</h3><p class="muted">${E(text)}</p><div class="ctl"><button class="btn" data-a="0">Cancel</button><button class="btn dark" data-a="1">Delete</button></div></div>`;
+    document.body.appendChild(m); m.querySelector('[data-a="1"]').focus();
+    m.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { m.remove(); res(b.dataset.a === '1') } }) });
+}
+function validateProducts() {
+  const P = files.products.data.products, ids = new Set();
+  for (const p of P) {
+    if (!p.name.trim()) return 'Every product needs a name.';
+    if (!p.id) { let base = p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'product', id = base, n = 2; while (P.some(q => q !== p && q.id === id)) id = base + '-' + n++; p.id = id }
+    if (ids.has(p.id)) return `Two products share the id "${p.id}".`; ids.add(p.id);
+    if (!p.sizes.length || p.sizes.some(s => !String(s.name).trim() || !(s.price > 0))) return `"${p.name}" needs at least one size, and every size needs a name and a price above $0.`;
+    if (!p.colors.length || p.colors.some(c => !c.name.trim() || !c.img)) return `"${p.name}" needs at least one color, and every color needs a name and a photo.`;
+  }
+  return '';
+}
+async function save(btn) {
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    if (dirty('products')) { const bad = validateProducts(); if (bad) throw new Error(bad); await saveFile('products', 'Update store from admin') }
+    if (dirty('content')) await saveFile('content', 'Update website from admin');
+    flash = {ok: true, text: 'Saved! Your changes will be live on spurlockcattle.com in about a minute.'};
+  } catch (err) {
+    flash = {ok: false, text: err.status === 409 ? 'Someone else changed the site since you opened this page. Copy your edits somewhere, then reload this page and try again.' : 'Could not save: ' + err.message};
+  }
+  rerender(); scrollTo(0, 0);
+}
+async function login(t) {
+  if (!t) return renderLogin('Paste your admin key first.');
+  token = t; app.innerHTML = '<p style="text-align:center;padding:60px">Loading…</p>';
+  try {
+    const r = await gh('');
+    if (!r.permissions || !r.permissions.push) throw new Error('That key can read the site but cannot change it. Set Contents to "Read and write".');
+    await Promise.all([loadFile('content'), loadFile('products')]);
+    try { localStorage.setItem('scc-admin-token', t) } catch (e) {}
+    render();
+  } catch (err) { token = ''; renderLogin(err.status === 401 ? 'That key did not work. Check that you copied the whole thing.' : err.status === 404 ? 'That key cannot see the spurlockcattle-site repository. Under Repository access, pick spurlockcattle-site.' : err.message) }
+}
+addEventListener('beforeunload', e => { if (dirty('content') || dirty('products')) { e.preventDefault(); e.returnValue = '' } });
+token ? login(token) : renderLogin();
+}
+</script>
+</body>
+</html>

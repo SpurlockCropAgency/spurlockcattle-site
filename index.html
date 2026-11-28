@@ -114,6 +114,10 @@ textarea{min-height:120px;resize:vertical}
 .lines li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
 .lines svg{width:24px;height:24px;stroke:var(--ink);fill:none;stroke-width:2;margin-top:3px}
 .lines a{font-weight:600;overflow-wrap:anywhere}
+.announce{background:var(--pink);color:#fff;text-align:center;font-weight:700;padding:10px 16px}.announce a{color:#fff}
+.pencard .ph{aspect-ratio:4/3;background:#3b3226;border-bottom:2px solid var(--black)}.pencard .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.pill.sold{background:var(--pink);color:#fff}
+.empty{color:var(--soft)}
 footer{background:var(--black);color:var(--onblack);padding:34px max(5vw,16px)}
 footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;align-items:center}
 footer a{color:inherit}
@@ -133,32 +137,26 @@ footer a{color:inherit}
  </div>
 </header>
 
+<div id="c-announce" class="announce" hidden></div>
 <main id="top">
 <section class="hero" aria-label="Spurlock cattle in the pen">
  <div class="copy">
   <h1><img class="herologo" src="images/brand/logo-badge-cream.png" alt="Spurlock Cattle Co." width="1000" height="659"></h1>
-  <div class="tag">We believe in quality, not quantity</div>
+  <div class="tag" id="c-tagline">We believe in quality, not quantity</div>
   <div class="ctas"><a class="btn" href="#cattle">See our cattle</a><a class="btn ghost" href="shop.html">Shop the store</a></div>
  </div>
 </section>
 
 <section class="band" id="about">
  <div class="wrap two">
-  <div>
+  <div id="c-about">
    <h2>A family herd in Union County</h2>
    <p class="lede">Spurlock Cattle Co. is a small family cattle operation on Claibourne Road outside Marysville, Ohio. We keep the herd small on purpose, so every calf gets looked at, handled and fed by family.</p>
-   <p>Our calves are born on the farm each winter and raised on pasture through the summer. We raise show steers and feeder calves for youth exhibitors and cattle folks who want a calf with a good disposition and the build to compete. When a calf leaves our place, we want you to be proud to lead it into the ring.</p>
-   <p>Records for every animal, from breeding and calving to health and weights, are kept in <a href="https://croptools.net">Crop Tools Farm Manager</a>, so we can tell you the story behind any calf you are looking at.</p>
   </div>
   <div>
    <div class="photo" style="margin-bottom:24px"><img src="images/brand/scc-sign.jpg" alt="The black steer Spurlock sign at the farm" loading="lazy"></div>
-   <ul class="facts">
-    <li><b>Location</b><span>Marysville, Ohio</span></li>
-    <li><b>What we raise</b><span>Show steers and feeder calves</span></li>
-    <li><b>Calving</b><span>Winter-born calves, raised on pasture</span></li>
-    <li><b>Run by</b><span>The Spurlock family</span></li>
-   </ul>
-   <div class="motto"><div class="slab">Quality, not quantity.</div><p style="margin:10px 0 0">Fewer head, more attention, and calves we stand behind.</p></div>
+   <ul class="facts" id="c-facts"></ul>
+   <div class="motto"><div class="slab" id="c-motto">Quality, not quantity.</div><p style="margin:10px 0 0" id="c-mottonote">Fewer head, more attention, and calves we stand behind.</p></div>
   </div>
  </div>
 </section>
@@ -166,21 +164,11 @@ footer a{color:inherit}
 <section class="band alt" id="cattle">
  <div class="wrap">
   <h2>Cattle</h2>
-  <p class="lede">We sell a handful of calves each year, private treaty and first come, first served. Reach out early if you are looking for a project calf for next season.</p>
-  <div class="grid">
-   <div class="card"><img class="steer" src="images/brand/steer-black.png" alt="" width="493" height="359"><h3>Show steers</h3><p>Docile, well-started steers with the look and the build for county fair and jackpot shows.</p></div>
-   <div class="card"><img class="steer" src="images/brand/steer-black.png" alt="" width="493" height="359"><h3>Feeder calves</h3><p>Calves sized right for beef feeder classes. Our families have done well with them at the fair.</p></div>
-   <div class="card"><img class="steer" src="images/brand/steer-black.png" alt="" width="493" height="359"><h3>Raised at home</h3><p>Born, raised and handled on our farm, with full breeding and health records for each calf.</p></div>
-  </div>
-  <h3 style="margin-top:48px">Recently offered</h3>
-  <div class="pen">
-   <div class="photo" style="aspect-ratio:auto;min-height:220px"><img src="images/photos/cow-calf.jpg" alt="A cow and her calf standing in a grassy pasture" loading="lazy"></div>
-   <article class="pencard"><div class="top">January-born steer<span class="pill">Ask about availability</span></div>
-    <dl><dt>Breeding</dt><dd>Fu Man Chu × Lovin' the Business</dd><dt>Born</dt><dd>January</dd><dt>Notes</dt><dd>Show steer prospect looking for a new home</dd></dl></article>
-   <article class="pencard"><div class="top">Fur Trader steer<span class="pill">Ask about availability</span></div>
-    <dl><dt>Sire</dt><dd>Fur Trader</dd><dt>Disposition</dt><dd>Super calm, easy to work with</dd><dt>Notes</dt><dd>Hair and bone to go with it</dd></dl></article>
-  </div>
-  <p class="note">Availability changes quickly. Call or message us for the calves we have right now, and follow us on Facebook for new listings.</p>
+  <p class="lede" id="c-cattleintro">We sell a handful of calves each year, private treaty and first come, first served.</p>
+  <div class="grid" id="c-types"></div>
+  <h3 style="margin-top:48px" id="c-listtitle">Cattle for sale</h3>
+  <div class="pen" id="c-listings"></div>
+  <p class="note" id="c-cattlenote"></p>
  </div>
 </section>
 
@@ -195,35 +183,23 @@ footer a{color:inherit}
    <text x="150" y="140" text-anchor="middle" font-family="Rokkitt,serif" font-weight="900" font-size="30" fill="#141210">GRAND</text>
    <text x="150" y="172" text-anchor="middle" font-family="Rokkitt,serif" font-weight="900" font-size="26" fill="#141210">CHAMPION</text>
   </svg>
-  <div>
+  <div id="c-show">
    <h2>In the show ring</h2>
-   <p class="lede">At the 2026 Richwood Independent Fair, our kids led Spurlock-raised feeder calves to the Grand Champion Beef Feeder banner. We are proud of their hard work and their showmanship.</p>
-   <p>Showing cattle teaches responsibility, patience and hard work. If your family is new to it, we are glad to talk through picking a calf, feeding and getting ready for fair.</p>
   </div>
  </div>
  <div class="wrap">
-  <ol class="year" aria-label="A year on the farm">
-   <li><div class="when">Winter</div><p>Calving season. New calves arrive in the barn, usually December and January.</p></li>
-   <li><div class="when">Spring</div><p>Pairs head out to grass and calves get their first halter time.</p></li>
-   <li><div class="when">Summer</div><p>Pasture, walking calves, and getting project calves ready for fair season.</p></li>
-   <li><div class="when">Fall</div><p>Fair banners, weaning, and picking out next year's show prospects.</p></li>
-  </ol>
+  <ol class="year" aria-label="A year on the farm" id="c-seasons"></ol>
  </div>
 </section>
 
-<section class="photoband" aria-label="Red barn and silo"><div class="wrap"><div class="slab">Raised right here in Ohio.</div></div></section>
+<section class="photoband" aria-label="Red barn and silo"><div class="wrap"><div class="slab" id="c-bandtext">Raised right here in Ohio.</div></div></section>
 
 <section class="band store" id="store">
  <svg class="drip" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V14C1400 14 1395 40 1375 40S1350 14 1310 14 1250 30 1230 30 1200 14 1150 14 1090 44 1070 44 1040 14 980 14 930 26 910 26 880 14 820 14 770 38 750 38 720 14 660 14 610 30 590 30 560 14 500 14 450 42 430 42 400 14 340 14 290 28 270 28 240 14 180 14 130 36 110 36 80 14 0 14Z" fill="#e2407f"/><path d="M0 0H1440V8H0Z" fill="#1fb3d1"/></svg>
  <div class="wrap" style="padding-top:20px">
   <h2>The Spurlock Cattle Co. store</h2>
-  <p class="lede">Wear the brand. Tees, youth shirts, baby onesies, hats and coolers, made to order in the USA and shipped to your door.</p>
-  <div class="grid">
-   <a class="card pcard" href="shop.html?p=ice-cream-drip-tee"><img src="images/photos/kids-ice-cream-tees.jpg" alt="Two kids wearing black Ice Cream Drip Tees on a farmhouse porch" loading="lazy"><h3>Ice Cream Drip Tee</h3><p>Our steer, dipped in ice cream. Adult and youth sizes.</p><span class="pp">$24.99</span></a>
-   <a class="card pcard" href="shop.html?p=scc-barn-before-breakfast"><img src="images/photos/barn-before-breakfast.jpg" alt="Woman in the Barn Before Breakfast tee at the barn" loading="lazy"><h3>Barn Before Breakfast</h3><p>A tee for the early risers. Chores come first.</p><span class="pp">$25.99</span></a>
-   <a class="card pcard" href="shop.html?p=scc-little-feed-crew-baby-onesie"><img src="images/photos/baby-onesie.jpg" alt="Smiling baby in the Little Feed Crew onesie" loading="lazy"><h3>Baby onesies</h3><p>Ice cream and Little Feed Crew onesies for the littlest cattle fans.</p><span class="pp">$15.99</span></a>
-   <a class="card pcard" href="shop.html?p=scc-homegrown-ohio"><img src="images/photos/homegrown-ohio-dad.jpg" alt="Man in the Homegrown Ohio tee leaning on a barn fence" loading="lazy"><h3>Homegrown Ohio Tee</h3><p>For anyone proud of where their beef comes from.</p><span class="pp">$24.99</span></a>
-  </div>
+  <p class="lede" id="c-storeintro">Wear the brand.</p>
+  <div class="grid" id="c-featured"></div>
   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:30px"><a class="btn" href="shop.html">Shop all products</a><a class="btn ghost" href="https://www.facebook.com/SpurlockCattleCo/">Follow for new drops</a></div>
  </div>
 </section>
@@ -232,14 +208,9 @@ footer a{color:inherit}
  <div class="wrap contact">
   <div>
    <h2>Get in touch</h2>
-   <p class="lede">Looking for a calf, have a question about the store, or want to come see the herd? Give us a call or send a note.</p>
-   <ul class="lines">
-    <li><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>24084 Claibourne Rd<br>Marysville, OH 43040</span></li>
-    <li><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg><span><a href="tel:+19372431840">(937) 243-1840</a></span></li>
-    <li><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span><a href="mailto:spurlock.113@gmail.com">spurlock.113@gmail.com</a></span></li>
-    <li><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v7h4v-7h3l1-4h-4V8z"/></svg><span><a href="https://www.facebook.com/SpurlockCattleCo/">facebook.com/SpurlockCattleCo</a></span></li>
-   </ul>
-   <p class="note">Visits by appointment, please call ahead.</p>
+   <p class="lede" id="c-contactintro">Looking for a calf, have a question about the store, or want to come see the herd? Give us a call or send a note.</p>
+   <ul class="lines" id="c-lines"></ul>
+   <p class="note" id="c-contactnote"></p>
   </div>
   <form id="f" novalidate>
    <div class="row2"><label>Name<input id="fn" name="name" autocomplete="name" required></label><label>Phone<input id="fp" name="phone" type="tel" autocomplete="tel"></label></div>
@@ -257,20 +228,47 @@ footer a{color:inherit}
  <div class="wrap">
   <div class="brand" style="margin:0"><img class="steer" src="images/brand/steer-cream.png" alt="" width="493" height="359">Spurlock Cattle Co.</div>
   <div>Marysville, Ohio · <a href="https://www.facebook.com/SpurlockCattleCo/">Facebook</a> · <a href="shop.html">Shop</a></div>
-  <div>© <span id="yr">2026</span> Spurlock Cattle Co. <span class="credit">· Photos via Unsplash</span></div>
+  <div>© <span id="yr">2026</span> Spurlock Cattle Co. </div>
  </div>
 </footer>
 
 <script>
 {
  document.getElementById('yr').textContent=new Date().getFullYear();
+ const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const T=x=>E(x).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2">$1</a>');
+ const $=id=>document.getElementById(id);
+ const ICON={addr:'<svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',phone:'<svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>',mail:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',fb:'<svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v7h4v-7h3l1-4h-4V8z"/></svg>'};
+ let CONTACT_EMAIL='spurlock.113@gmail.com';
+ Promise.all([fetch('content.json',{cache:'no-cache'}).then(r=>r.json()),fetch('products.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>({products:[]}))]).then(([c,pj])=>{
+  $('c-tagline').textContent=c.tagline;
+  if(c.announcement){$('c-announce').innerHTML=T(c.announcement);$('c-announce').hidden=false}
+  const a=c.about;$('c-about').innerHTML=`<h2>${E(a.title)}</h2>`+a.paragraphs.map((p,i)=>`<p${i?'':' class="lede"'}>${T(p)}</p>`).join('');
+  $('c-facts').innerHTML=a.facts.map(f=>`<li><b>${E(f.label)}</b><span>${E(f.value)}</span></li>`).join('');
+  $('c-motto').textContent=a.motto;$('c-mottonote').textContent=a.mottoNote;
+  const k=c.cattle;$('c-cattleintro').innerHTML=T(k.intro);$('c-cattlenote').innerHTML=T(k.note);$('c-listtitle').textContent=k.listTitle||'Cattle for sale';
+  $('c-types').innerHTML=k.types.map(t=>`<div class="card"><img class="steer" src="images/brand/steer-black.png" alt="" width="493" height="359"><h3>${E(t.title)}</h3><p>${T(t.text)}</p></div>`).join('');
+  const L=k.listings.filter(l=>!l.hidden);
+  $('c-listings').innerHTML=L.length?L.map(l=>`<article class="pencard">${l.photo?`<div class="ph"><img src="${E(l.photo)}" alt="${E(l.title)}" loading="lazy"></div>`:''}<div class="top">${E(l.title)}<span class="pill${/sold/i.test(l.status)?' sold':''}">${E(l.status)}</span></div><dl>${(l.details||[]).filter(d=>d.label||d.value).map(d=>`<dt>${E(d.label)}</dt><dd>${E(d.value)}</dd>`).join('')}</dl></article>`).join(''):'<p class="empty">No cattle listed right now. Check back soon or message us.</p>';
+  const sh=c.show;$('c-show').innerHTML=`<h2>${E(sh.title)}</h2>`+sh.paragraphs.map((p,i)=>`<p${i?'':' class="lede"'}>${T(p)}</p>`).join('');
+  $('c-seasons').innerHTML=sh.seasons.map(x=>`<li><div class="when">${E(x.when)}</div><p>${E(x.text)}</p></li>`).join('');
+  $('c-bandtext').textContent=c.bandText;
+  const st=c.store;$('c-storeintro').innerHTML=T(st.intro);
+  $('c-featured').innerHTML=st.featured.map(f=>{const p=pj.products.find(p=>p.id===f.product);const pr=p?Math.min(...p.sizes.map(s=>s.price)):null;
+   return `<a class="card pcard" href="shop.html${p?'?p='+encodeURIComponent(p.id):''}"><img src="${E(f.photo||(p&&p.colors[0].img)||'')}" alt="${E(f.title)}" loading="lazy"><h3>${E(f.title)}</h3><p>${T(f.text)}</p>${pr!=null?`<span class="pp">$${pr.toFixed(2)}</span>`:''}</a>`}).join('');
+  const ct=c.contact;CONTACT_EMAIL=ct.email;$('c-contactintro').innerHTML=T(ct.intro);$('c-contactnote').innerHTML=T(ct.note);
+  const tel=ct.phone.replace(/[^0-9+]/g,'');
+  $('c-lines').innerHTML=[ct.address1||ct.address2?`<li>${ICON.addr}<span>${E(ct.address1)}<br>${E(ct.address2)}</span></li>`:'',ct.phone?`<li>${ICON.phone}<span><a href="tel:${E(tel.startsWith('+')?tel:'+1'+tel)}">${E(ct.phone)}</a></span></li>`:'',ct.email?`<li>${ICON.mail}<span><a href="mailto:${E(ct.email)}">${E(ct.email)}</a></span></li>`:'',ct.facebook?`<li>${ICON.fb}<span><a href="${E(ct.facebook)}">${E(ct.facebook.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))}</a></span></li>`:''].join('');
+  $('sent').textContent=`Your email app should open with your message ready to send. If it does not, email us at ${ct.email}.`;
+ }).catch(e=>console.error(e));
+
  const f=document.getElementById('f');
  f.addEventListener('submit',e=>{
   e.preventDefault();
   const v=id=>document.getElementById(id).value.trim();
   if(!v('fn')||!v('fe')||!v('fm')){f.reportValidity&&f.reportValidity();return}
   const body=`Name: ${v('fn')}\nPhone: ${v('fp')}\nEmail: ${v('fe')}\nInterested in: ${v('ft')}\n\n${v('fm')}`;
-  const url='mailto:spurlock.113@gmail.com?subject='+encodeURIComponent('Website inquiry: '+v('ft'))+'&body='+encodeURIComponent(body);
+  const url='mailto:'+CONTACT_EMAIL+'?subject='+encodeURIComponent('Website inquiry: '+v('ft'))+'&body='+encodeURIComponent(body);
   document.getElementById('sent').style.display='block';
   try{location.href=url}catch(err){}
  });
