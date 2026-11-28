@@ -69,6 +69,7 @@ dialog::backdrop{background:rgba(20,18,16,.6)}
 .pprice{font-size:26px;font-weight:700}
 .muted{color:var(--soft);font-size:15px}
 /* cart drawer */
+dialog:not([open]){display:none!important}
 .drawer{position:fixed;inset:0 0 0 auto;width:min(440px,100vw);height:100%;max-height:100vh;background:var(--bg);border-left:2px solid var(--black);display:flex;flex-direction:column;margin:0 0 0 auto}
 .drawer header{position:static;display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:var(--black);color:var(--onblack);border:0}
 .drawer header h2{font-size:28px}
@@ -91,7 +92,7 @@ dialog::backdrop{background:rgba(20,18,16,.6)}
 footer{background:var(--black);color:var(--onblack);padding:30px max(5vw,16px)}
 footer .in{max-width:1180px;margin:0 auto;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 @media(max-width:720px){.pd{grid-template-columns:minmax(0,1fr)}.pd .ph{border-right:0;border-bottom:2px solid var(--black);max-height:46vh}.ship .wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.nav nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}.nav nav a{flex:none}}
+@media(max-width:600px){.brand{font-size:17px;gap:6px}.brand svg{width:32px;height:22px}.cartbtn{padding:0 12px}.nav nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}.nav nav a{flex:none}}
 @media(prefers-reduced-motion:reduce){.prod img,.toast{transition:none}}
 </style>
 </head>
