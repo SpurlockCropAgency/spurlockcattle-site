@@ -1,5 +1,6 @@
 {
  "_note": "Edit prices here. The checkout reads this file, so prices you change here are what customers pay. fulfill = 'Ninja POD' or 'In-house'.",
+ "checkoutUrl": "",
  "shipping": {
   "flatRate": 5.99,
   "freeOver": 59,
@@ -69,7 +70,8 @@
      "name": "4XL",
      "price": 27.99
     }
-   ]
+   ],
+   "details": "Comfort Colors 1717 garment-dyed heavyweight tee: 6.1 oz, 100% ring-spun cotton, relaxed unisex fit. Made to order in the USA."
   },
   {
    "id": "ice-cream-drip-tee",
@@ -128,7 +130,8 @@
      "name": "4XL",
      "price": 27.99
     }
-   ]
+   ],
+   "details": "Comfort Colors 1717 garment-dyed heavyweight tee: 6.1 oz, 100% ring-spun cotton, relaxed unisex fit. Made to order in the USA."
   },
   {
    "id": "scc-homegrown-ohio",
@@ -183,7 +186,8 @@
      "name": "4XL",
      "price": 27.99
     }
-   ]
+   ],
+   "details": ""
   },
   {
    "id": "scc-barn-before-breakfast",
@@ -226,7 +230,8 @@
      "name": "4XL",
      "price": 28.99
     }
-   ]
+   ],
+   "details": ""
   },
   {
    "id": "youth-spurlock-cattle-co-ice-cream-drip-tee",
@@ -277,7 +282,8 @@
      "name": "YXL",
      "price": 19.99
     }
-   ]
+   ],
+   "details": ""
   },
   {
    "id": "blue-scc-shirt",
@@ -328,7 +334,8 @@
      "name": "YXL",
      "price": 19.99
     }
-   ]
+   ],
+   "details": ""
   },
   {
    "id": "scc-little-feed-crew-youth",
@@ -383,7 +390,8 @@
      "name": "YXL",
      "price": 19.99
     }
-   ]
+   ],
+   "details": ""
   },
   {
    "id": "ice-cream-baby-onesie",
@@ -430,7 +438,8 @@
      "name": "18-24 mo",
      "price": 15.99
     }
-   ]
+   ],
+   "details": ""
   },
   {
    "id": "scc-little-feed-crew-baby-onesie",
@@ -477,7 +486,8 @@
      "name": "18-24 mo",
      "price": 15.99
     }
-   ]
+   ],
+   "details": "Rabbit Skins 4400 infant baby rib bodysuit. Made to order in the USA."
   },
   {
    "id": "hat",
@@ -512,7 +522,8 @@
      "name": "One size",
      "price": 27.99
     }
-   ]
+   ],
+   "details": ""
   },
   {
    "id": "travel-cooler",
@@ -535,7 +546,8 @@
      "name": "One size",
      "price": 34.99
     }
-   ]
+   ],
+   "details": ""
   }
  ]
 }

@@ -1,0 +1,126 @@
+// Spurlock Cattle Co. cart: works on every page. Prices come from /products.json;
+// checkout goes through the Cloudflare helper whose address is products.json "checkoutUrl".
+{
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money = n => '$' + n.toFixed(2);
+  let DATA = {products: [], shipping: {flatRate: 0, freeOver: 0}, checkoutUrl: ''};
+  let cart = [];
+  try { cart = JSON.parse(localStorage.getItem('scc-cart') || '[]') } catch (e) {}
+  const persist = () => { try { localStorage.setItem('scc-cart', JSON.stringify(cart)) } catch (e) {} };
+  const find = id => DATA.products.find(p => p.id === id && !p.hidden);
+  const info = l => { const p = find(l.id); if (!p) return null; const s = p.sizes.find(s => s.name === l.size), c = p.colors.find(c => c.name === l.color); return s && c ? {p, s, c} : null };
+  const track = (name, params) => { try { window.gtag && gtag('event', name, params); window.fbq && fbq('track', name === 'add_to_cart' ? 'AddToCart' : name === 'begin_checkout' ? 'InitiateCheckout' : name, params) } catch (e) {} };
+
+  // drawer markup
+  document.body.insertAdjacentHTML('beforeend', `
+  <dialog id="cart" class="drawer" aria-labelledby="cartTitle">
+    <div class="dh"><h2 id="cartTitle">Your cart</h2><button class="xbtn" data-close aria-label="Close cart">×</button></div>
+    <ul class="lines" id="cartLines"></ul>
+    <div class="dfoot">
+      <div class="shipbar" id="shipbar"></div>
+      <div class="row"><span>Subtotal</span><span id="cSub">$0.00</span></div>
+      <div class="row"><span>Shipping</span><span id="cShip">—</span></div>
+      <div class="row total"><span>Total</span><span id="cTot">$0.00</span></div>
+      <div class="dmsg" id="cMsg" role="alert"></div>
+      <button class="btn primary" id="checkout">Check out</button>
+      <div class="note" style="text-align:center">Secure checkout by Stripe. Taxes, if any, are figured at checkout.</div>
+    </div>
+  </dialog><div class="toast" id="toast" role="status"></div>`);
+
+  function totals() {
+    let sub = 0; cart.forEach(l => { const i = info(l); if (i) sub += i.s.price * l.qty });
+    const sh = DATA.shipping || {}; const ship = !cart.length ? 0 : (sh.freeOver && sub >= sh.freeOver ? 0 : sh.flatRate || 0);
+    return {sub, ship, tot: sub + ship};
+  }
+  function render() {
+    if (DATA.products.length) cart = cart.filter(info);
+    document.querySelectorAll('[data-cart-count]').forEach(b => b.textContent = cart.reduce((a, l) => a + l.qty, 0));
+    $('#cartLines').innerHTML = !cart.length ? '<li class="empty">Your cart is empty.</li>' : cart.map((l, i) => { const x = info(l); if (!x) return '';
+      return `<li class="line"><img src="/${esc(x.c.img)}" alt=""><div><div class="n">${esc(x.p.name)}</div><div class="v">${esc(l.color)} · ${esc(l.size)}</div><button class="rm" data-rm="${i}">Remove</button></div>
+      <div class="r"><strong>${money(x.s.price * l.qty)}</strong><div class="qty"><button data-dq="${i}" data-d="-1" aria-label="Less">−</button><output>${l.qty}</output><button data-dq="${i}" data-d="1" aria-label="More">+</button></div></div></li>` }).join('');
+    const t = totals(), sh = DATA.shipping || {};
+    $('#cSub').textContent = money(t.sub); $('#cShip').textContent = !cart.length ? '—' : t.ship ? money(t.ship) : 'Free'; $('#cTot').textContent = money(t.tot);
+    $('#shipbar').textContent = !cart.length || !sh.freeOver ? '' : t.sub >= sh.freeOver ? 'You get free shipping!' : `Add ${money(sh.freeOver - t.sub)} more for free shipping.`;
+    $('#checkout').disabled = !cart.length;
+  }
+  const save = () => { persist(); render() };
+  function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400) }
+  window.SCC = {
+    add(id, color, size, qty) {
+      const ex = cart.find(l => l.id === id && l.color === color && l.size === size);
+      if (ex) ex.qty = Math.min(20, ex.qty + qty); else cart.push({id, color, size, qty});
+      save(); const p = find(id); toast(`Added ${p ? p.name : 'item'} to your cart`);
+      track('add_to_cart', {currency: 'USD', value: p ? p.sizes.find(s => s.name === size).price * qty : 0, items: [{item_id: id, item_name: p && p.name, item_variant: color + ' / ' + size, quantity: qty}]});
+    },
+    open() { render(); $('#cart').showModal() }, data: () => DATA,
+  };
+
+  async function checkout() {
+    const m = $('#cMsg'); m.style.display = 'none';
+    if (!DATA.checkoutUrl) { m.textContent = 'Online checkout is almost ready. Until then, message us on Facebook or email us to order.'; m.style.display = 'block'; return }
+    const b = $('#checkout'); b.disabled = true; b.textContent = 'Opening secure checkout…';
+    track('begin_checkout', {currency: 'USD', value: totals().tot});
+    try {
+      const r = await fetch(DATA.checkoutUrl, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({items: cart})});
+      const j = await r.json(); if (!r.ok || !j.url) throw new Error(j.error || 'Checkout failed');
+      location.href = j.url;
+    } catch (err) { m.textContent = 'Sorry, checkout could not open: ' + err.message + '. Please try again.'; m.style.display = 'block'; b.disabled = false; b.textContent = 'Check out' }
+  }
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.hasAttribute('data-open-cart')) SCC.open();
+    else if (t.hasAttribute('data-close')) t.closest('dialog').close();
+    else if (t.dataset.rm) { cart.splice(+t.dataset.rm, 1); save() }
+    else if (t.dataset.dq) { const l = cart[+t.dataset.dq]; l.qty = Math.max(1, Math.min(20, l.qty + +t.dataset.d)); save() }
+    else if (t.id === 'checkout') checkout();
+  });
+  $('#cart').addEventListener('click', e => { if (e.target.id === 'cart') e.target.close() });
+
+  // ---------- shop page: filters + swatches ----------
+  const grid = $('#shopGrid');
+  if (grid) {
+    document.addEventListener('click', e => {
+      const c = e.target.closest('.chip');
+      if (c) { document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); const cat = c.dataset.cat;
+        grid.querySelectorAll('.card').forEach(k => k.hidden = cat !== 'All' && k.dataset.cat !== cat); return }
+      const s = e.target.closest('.card .sw');
+      if (s) { e.preventDefault(); const card = s.closest('.card'); card.querySelector('.img img').src = s.dataset.img;
+        card.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', x === s)); card.href = card.href.split('?')[0] + '?color=' + encodeURIComponent(s.dataset.color) }
+    });
+  }
+
+  // ---------- product page buy box ----------
+  const buy = $('#buy');
+  function initBuy() {
+    if (!buy) return; const p = find(buy.dataset.id); if (!p) { buy.querySelector('.addrow').innerHTML = '<p>This item is not available right now.</p>'; return }
+    const q = new URLSearchParams(location.search).get('color');
+    const sel = {color: (p.colors.find(c => c.name === q) || p.colors[0]).name, size: p.sizes.length === 1 ? p.sizes[0].name : null, qty: 1};
+    const draw = () => {
+      const c = p.colors.find(c => c.name === sel.color), s = p.sizes.find(s => s.name === sel.size);
+      $('#mainImg').src = '/' + c.img; $('#mainImg').alt = `${p.name} in ${c.name}`;
+      $('#colorName').textContent = c.name; $('#qtyOut').textContent = sel.qty;
+      document.querySelectorAll('[data-color]').forEach(b => b.setAttribute('aria-pressed', b.dataset.color === sel.color));
+      document.querySelectorAll('[data-size]').forEach(b => b.setAttribute('aria-pressed', b.dataset.size === sel.size));
+      const lo = Math.min(...p.sizes.map(s => s.price)), hi = Math.max(...p.sizes.map(s => s.price));
+      $('#price').textContent = s ? money(s.price) : lo === hi ? money(lo) : money(lo) + ' – ' + money(hi);
+      const add = $('#addBtn'); add.disabled = !sel.size; add.textContent = sel.size ? `Add to cart — ${money(s.price * sel.qty)}` : 'Choose a size';
+    };
+    buy.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.color) sel.color = b.dataset.color;
+      else if (b.dataset.size) sel.size = b.dataset.size;
+      else if (b.id === 'qMinus') sel.qty = Math.max(1, sel.qty - 1);
+      else if (b.id === 'qPlus') sel.qty = Math.min(20, sel.qty + 1);
+      else if (b.id === 'addBtn') { SCC.add(p.id, sel.color, sel.size, sel.qty); return }
+      else return; draw();
+    });
+    document.querySelectorAll('.thumbs [data-color]').forEach(b => b.addEventListener('click', () => { sel.color = b.dataset.color; draw() }));
+    draw();
+    try { window.gtag && gtag('event', 'view_item', {currency: 'USD', items: [{item_id: p.id, item_name: p.name}]}) } catch (e) {}
+  }
+
+  render();
+  fetch('/products.json', {cache: 'no-cache'}).then(r => r.json()).then(d => { DATA = d; render(); initBuy() }).catch(() => {});
+}

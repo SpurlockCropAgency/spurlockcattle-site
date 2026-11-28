@@ -1,0 +1,52 @@
+name: Build and publish site
+# Runs on every save (admin page or code). Downloads any images listed in
+# images/download-list.txt, builds every page from content.json + products.json,
+# and publishes to spurlockcattle.com through GitHub Pages.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download missing images
+        run: |
+          changed=0
+          while read -r path url; do
+            [ -z "$path" ] && continue
+            if [ ! -s "$path" ]; then
+              mkdir -p "$(dirname "$path")"
+              curl -fsSL --retry 3 -o "$path" "$url" && changed=1 && echo "got $path" || echo "FAILED $path"
+            fi
+          done < images/download-list.txt
+          if [ "$changed" = 1 ]; then
+            git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+            git add images && git commit -m "Add downloaded images" && git push || true
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build pages
+        run: python tools/build.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

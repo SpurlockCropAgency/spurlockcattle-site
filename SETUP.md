@@ -1,5 +1,11 @@
 # Spurlock Cattle Co. site: how it works
 
+## How the site is built
+`tools/build.py` turns `content.json` (farm page text, cattle listings) and `products.json` (store) into every page:
+home, /shop/, one page per product (/shop/<id>/), /cattle/ and one page per animal, /policies/, sitemap.xml, robots.txt.
+The GitHub Action in `.github/workflows/deploy.yml` runs it on every save and publishes to GitHub Pages.
+Styles: `assets/site.css`. Cart and checkout: `assets/store.js`. Brand rules: `docs/brand-guide.md`.
+
 ## Admin page: spurlockcattle.com/admin.html
 Edit cattle for sale, store products, prices, photos, shipping and all farm page text, then click **Save and publish**.
 Log in with a GitHub fine-grained token: Only select repositories, pick `spurlockcattle-site`, and set Contents to Read and write.

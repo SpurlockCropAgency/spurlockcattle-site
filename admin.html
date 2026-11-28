@@ -138,7 +138,9 @@ const SCHEMA = {
           {k: 'details', t: 'rows', inline: true, label: 'Details', add: 'Add a detail', blank: () => ({label: '', value: ''}), fields: [T('label', 'Label'), T('value', 'Value')]}]},
       A('note', 'Note under the list', linkHint)]}]},
   farm: {file: 'content', sections: [
-    {title: 'Top of the page', fields: [T('tagline', 'Tagline under the logo'), T('announcement', 'Announcement bar (optional)', 'Shows a pink bar at the very top. Leave empty to hide it. ' + linkHint)]},
+    {title: 'Top of the page', fields: [T('announcement', 'Top bar message (optional)', 'Shows in the black bar at the very top, e.g. "New calves available!" Leave empty to show "Family owned & operated · Marysville, Ohio". ' + linkHint)]},
+    {title: 'Hero (first thing visitors see)', base: 'hero', fields: [T('eyebrow', 'Small line above the headline'), T('title', 'Headline'), A('text', 'Description', 'Say what you sell and where. This helps Google too.'), {k: 'photo', t: 'image', label: 'Hero photo', hint: 'A wide, sharp photo of your cattle works best.'}]},
+    {title: 'Trust strip', fields: [{k: 'trust', t: 'list', label: 'Short phrases under the hero', add: 'Add a phrase', item: {t: 'text'}}]},
     {title: 'Our Farm', base: 'about', fields: [T('title', 'Heading'), {k: 'paragraphs', t: 'list', label: 'Paragraphs', add: 'Add a paragraph', item: {t: 'textarea'}, hint: linkHint},
       {k: 'facts', t: 'rows', inline: true, label: 'Quick facts', add: 'Add a fact', blank: () => ({label: '', value: ''}), fields: [T('label', 'Label'), T('value', 'Value')]},
       T('motto', 'Black box heading'), T('mottoNote', 'Black box text')]},
@@ -150,20 +152,24 @@ const SCHEMA = {
     {title: 'Store section on the home page', base: 'store', fields: [A('intro', 'Intro text'),
       {k: 'featured', t: 'rows', label: 'Featured products (4 look best)', add: 'Add a featured product', summary: r => [r.title || 'New item'], blank: () => ({product: '', title: '', text: '', photo: ''}),
         fields: [{k: 'product', t: 'product', label: 'Links to product'}, T('title', 'Title'), A('text', 'Text'), {k: 'photo', t: 'image', label: 'Photo', hint: 'Leave empty to use the product photo.'}]}]},
+    {title: 'Shipping & returns policy', base: 'policies', fields: [A('shipping', 'Shipping note', 'Shown on every product page and the policies page. The rate itself is set on the Shipping tab.'), A('returns', 'Returns policy')]},
+    {title: 'Tracking & Google', base: 'tracking', fields: [T('ga4', 'Google Analytics 4 ID', 'Looks like G-XXXXXXX. Leave empty to turn off.'), T('metaPixel', 'Facebook (Meta) Pixel ID', 'Numbers only. Leave empty to turn off.'), T('googleVerification', 'Google Search Console verification code', 'Only the code part of the HTML tag Google gives you.')]},
     {title: 'Contact', base: 'contact', fields: [A('intro', 'Intro text'), T('address1', 'Address line 1'), T('address2', 'Address line 2'), T('phone', 'Phone'), T('email', 'Email', 'Contact form messages go here.'), T('facebook', 'Facebook link'), T('note', 'Small note')]}]},
   products: {file: 'products', sections: [
     {title: 'Store products', fields: [
       {k: 'products', t: 'rows', label: '', add: 'Add a new product', newProduct: true, summary: r => [r.name || 'New product', r.category, r.hidden ? 'hidden' : '', '$' + (r.sizes && r.sizes.length ? Math.min(...r.sizes.map(s => +s.price || 0)).toFixed(2) : '0.00')],
-        blank: () => ({id: '', name: '', category: 'Tees', blurb: '', fulfill: 'Ninja POD', hidden: false, colors: [{name: '', img: ''}], sizes: ['S','M','L','XL'].map(n => ({name: n, price: 24.99})).concat(['2XL','3XL','4XL'].map(n => ({name: n, price: 27.99})))}),
+        blank: () => ({id: '', name: '', category: 'Tees', blurb: '', details: '', fulfill: 'Ninja POD', hidden: false, colors: [{name: '', img: ''}], sizes: ['S','M','L','XL'].map(n => ({name: n, price: 24.99})).concat(['2XL','3XL','4XL'].map(n => ({name: n, price: 27.99})))}),
         fields: [T('name', 'Product name'), {k: 'category', t: 'text', label: 'Category', list: 'cats', hint: 'Tees, Kids, Baby, Hats & gear, or a new one'}, A('blurb', 'Short description'),
           {k: 'fulfill', t: 'select', label: 'Who makes it', options: ['Ninja POD', 'In-house']},
           {k: 'hidden', t: 'check', label: 'Hide from the store (sold out or retired)'},
           {k: 'sizes', t: 'rows', inline: true, label: 'Sizes and prices', add: 'Add a size', blank: () => ({name: '', price: 0}), fields: [T('name', 'Size'), {k: 'price', t: 'number', label: 'Price ($)'}]},
+          A('details', 'Product details', 'Shirt brand, fabric and fit, e.g. Comfort Colors 1717, 100% cotton.'),
           {k: 'colors', t: 'rows', label: 'Colors and photos', add: 'Add a color', summary: r => [r.name || 'New color'], blank: () => ({name: '', img: ''}), fields: [T('name', 'Color name'), {k: 'img', t: 'image', label: 'Photo'}]}]}]}]},
   shipping: {file: 'products', sections: [
-    {title: 'Shipping', base: 'shipping', fields: [{k: 'flatRate', t: 'number', label: 'Flat shipping rate ($)'}, {k: 'freeOver', t: 'number', label: 'Free shipping when the order is at least ($)', hint: 'Set to 0 to never give free shipping.'}]}]},
+    {title: 'Shipping', base: 'shipping', fields: [{k: 'flatRate', t: 'number', label: 'Flat shipping rate ($)'}, {k: 'freeOver', t: 'number', label: 'Free shipping when the order is at least ($)', hint: 'Set to 0 to never give free shipping.'}]},
+    {title: 'Checkout', fields: [T('checkoutUrl', 'Checkout helper address', 'Your Cloudflare Worker address, ending in .workers.dev. Leave empty and the Check out button tells shoppers to message you instead.')]}]},
 };
-const TABS = [['cattle', 'Cattle for sale'], ['products', 'Store products'], ['farm', 'Farm page'], ['shipping', 'Shipping'], ['help', 'Help']];
+const TABS = [['cattle', 'Cattle for sale'], ['products', 'Store products'], ['farm', 'Farm page'], ['shipping', 'Shipping & checkout'], ['help', 'Help']];
 
 // ---------- render ----------
 function field(d, p, file) {
@@ -208,7 +214,7 @@ function render() {
     body = s.sections.map(sec => `<section class="sec">${sec.title ? `<h2>${E(sec.title)}</h2>` : ''}${sec.fields.map(d => field(d, (sec.base ? sec.base + '.' : '') + d.k, s.file)).join('')}</section>`).join('') }
   const cats = [...new Set((files.products.data?.products || []).map(p => p.category))];
   app.innerHTML = `<div class="top"><img src="images/brand/logo-badge-cream.png" alt="Spurlock Cattle Co."><strong>Website admin</strong><span class="sp"></span>
-      <a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit;background:transparent;border-color:var(--bg);color:var(--bg)" href="index.html" target="_blank">View site</a>
+      <a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit;background:transparent;border-color:var(--bg);color:var(--bg)" href="/" target="_blank">View site</a>
       <button class="btn sm" id="logout" style="background:transparent;border-color:var(--bg);color:var(--bg)">Log out</button></div>
     <nav class="tabs" role="tablist">${TABS.map(([k, l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === tab}">${l}</button>`).join('')}</nav>
     <main>${flash ? `<div class="msg ${flash.ok ? 'ok' : 'err'}" role="status">${E(flash.text)}</div>` : ''}${body}</main>
@@ -236,7 +242,7 @@ function renderLogin(err) {
 }
 
 const HELP = `<section class="sec"><h2>How this works</h2>
- <p><strong>Save and publish</strong> puts your changes on spurlockcattle.com. They show up in about a minute. Refresh the site to see them.</p>
+ <p><strong>Save and publish</strong> puts your changes on spurlockcattle.com. They show up in about 1–2 minutes. Refresh the site to see them.</p><p><strong>Every product and every calf gets its own page</strong> (like spurlockcattle.com/shop/hat/). Use those links in Facebook posts and ads so people land right on the item.</p>
  <p><strong>Cattle for sale:</strong> add an animal, upload a photo, and set the status. Mark it <em>Sold</em> to show a pink Sold tag, or tick <em>Hide</em> to take it off the site.</p>
  <p><strong>Store products:</strong> change prices, add or remove colors and sizes, upload product photos, or add a new product. Tick <em>Hide from the store</em> to take something off without deleting it.</p>
  <p><strong>Who makes it:</strong> every order shows <em>Ninja POD</em> or <em>In-house</em> for each item so you know who fills it.</p>
@@ -297,7 +303,7 @@ async function save(btn) {
   try {
     if (dirty('products')) { const bad = validateProducts(); if (bad) throw new Error(bad); await saveFile('products', 'Update store from admin') }
     if (dirty('content')) await saveFile('content', 'Update website from admin');
-    flash = {ok: true, text: 'Saved! Your changes will be live on spurlockcattle.com in about a minute.'};
+    flash = {ok: true, text: 'Saved! Your changes will be live on spurlockcattle.com in about 1–2 minutes.'};
   } catch (err) {
     flash = {ok: false, text: err.status === 409 ? 'Someone else changed the site since you opened this page. Copy your edits somewhere, then reload this page and try again.' : 'Could not save: ' + err.message};
   }

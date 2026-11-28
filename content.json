@@ -153,5 +153,25 @@
   "email": "spurlock.113@gmail.com",
   "facebook": "https://www.facebook.com/SpurlockCattleCo/",
   "note": "Visits by appointment, please call ahead."
+ },
+ "hero": {
+  "eyebrow": "Family owned & operated · Marysville, Ohio",
+  "title": "Quality over quantity.",
+  "text": "Family-raised show steers and feeder calves from Marysville, Ohio. A passion for good cattle, the show ring and life on the farm.",
+  "photo": "images/photos/our-herd.jpg"
+ },
+ "trust": [
+  "Family owned",
+  "Ohio raised",
+  "Quality focused"
+ ],
+ "policies": {
+  "shipping": "Every item is made to order, so please allow a few extra days for it to be printed before it ships. You'll get an email when your order is on its way.",
+  "returns": "Because every item is made to order, we can't take returns for a change of mind, size or color. If your order arrives damaged, misprinted or wrong, email us within 30 days with a photo and we'll replace it or refund you."
+ },
+ "tracking": {
+  "ga4": "",
+  "metaPixel": "",
+  "googleVerification": ""
  }
 }
