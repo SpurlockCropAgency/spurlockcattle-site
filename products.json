@@ -2,7 +2,7 @@
  "_note": "Edit prices here. The checkout reads this file, so prices you change here are what customers pay. fulfill = 'Ninja POD' or 'In-house'.",
  "shipping": {
   "flatRate": 5.99,
-  "freeOver": 75,
+  "freeOver": 59,
   "countries": [
    "US"
   ]

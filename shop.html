@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shop | Spurlock Cattle Co.</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="images/brand/apple-touch-icon.png">
+<meta property="og:image" content="https://spurlockcattle.com/images/brand/scc-sign.jpg">
 <meta name="description" content="Spurlock Cattle Co. tees, youth shirts, baby onesies, hats and coolers. Made to order in the USA.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,7 +22,7 @@ button{font:inherit;cursor:pointer}
 header{position:sticky;top:0;z-index:20;background:#f4eddcf0;backdrop-filter:blur(8px);border-bottom:2px solid var(--black)}
 .nav{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px);flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:Rokkitt,serif;font-weight:900;font-size:22px;text-transform:uppercase;margin-right:auto}
-.brand svg{width:44px;height:30px;fill:var(--black)}
+.brand .logo{height:58px;width:auto;display:block}.brand .steer{height:28px;width:auto}
 .nav nav{display:flex;gap:4px;flex-wrap:wrap}
 .nav nav a{text-decoration:none;font-weight:600;padding:10px 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
 .nav nav a:hover{background:var(--line)}
@@ -92,15 +95,14 @@ dialog:not([open]){display:none!important}
 footer{background:var(--black);color:var(--onblack);padding:30px max(5vw,16px)}
 footer .in{max-width:1180px;margin:0 auto;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 @media(max-width:720px){.pd{grid-template-columns:minmax(0,1fr)}.pd .ph{border-right:0;border-bottom:2px solid var(--black);max-height:46vh}.ship .wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.brand{font-size:17px;gap:6px}.brand svg{width:32px;height:22px}.cartbtn{padding:0 12px}.nav nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}.nav nav a{flex:none}}
+@media(max-width:600px){.brand .logo{height:46px}.cartbtn{padding:0 12px}.nav nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}.nav nav a{flex:none}}
 @media(prefers-reduced-motion:reduce){.prod img,.toast{transition:none}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="steer" viewBox="0 0 390 250"><path d="M48 92L62 88L74 76L73 94C100 96 130 84 170 84L330 86C350 86 362 92 366 104C370 116 370 130 366 140C366 160 360 176 352 186L350 238L334 238L334 196C330 192 322 192 318 196L316 238L300 238L300 197C260 203 200 203 150 197L146 238L130 238L128 199C124 195 118 195 114 199L112 238L96 238L96 190C92 176 90 162 86 152C80 160 66 166 50 166C34 166 22 160 20 150C18 140 24 128 30 120C36 106 42 96 48 92Z"/><path d="M364 100C374 130 376 160 372 196L380 214L366 212L364 196C368 162 364 132 358 106Z"/></symbol></defs></svg>
 <header>
  <div class="nav">
-  <a class="brand" href="index.html"><svg><use href="#steer"/></svg>Spurlock Cattle Co.</a>
+  <a class="brand" href="index.html" aria-label="Spurlock Cattle Co. home"><img class="logo" src="images/brand/logo-badge-black.png" alt="Spurlock Cattle Co., Marysville, Ohio" width="1000" height="659"></a>
   <nav aria-label="Main"><a href="index.html#about">Our Farm</a><a href="index.html#cattle">Cattle</a><a href="index.html#show">Show Ring</a><a href="shop.html" aria-current="page">Shop</a><a href="index.html#contact">Contact</a></nav>
   <button class="cartbtn" id="openCart" aria-label="Open cart">Cart <b id="count">0</b></button>
  </div>
