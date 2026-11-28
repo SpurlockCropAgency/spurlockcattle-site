@@ -50,3 +50,11 @@ images/photos/farm.jpg https://images.unsplash.com/photo-1649373691070-a7ef50259
 images/photos/cow-calf.jpg https://images.unsplash.com/photo-1752219406270-e652a9d68994?auto=format&fit=crop&w=1200&q=72
 images/photos/barn.jpg https://images.unsplash.com/photo-1614473333532-1a60efe5f572?auto=format&fit=crop&w=2000&q=72
 images/photos/sunset.jpg https://images.unsplash.com/photo-1739497791724-d075c99474ea?auto=format&fit=crop&w=2000&q=72
+images/brand/logo-badge.png https://spurlockcattleco.myshopify.com/cdn/shop/files/spurlock_logo_cropped.png
+images/brand/scc-crop.jpg https://spurlockcattleco.myshopify.com/cdn/shop/files/SCC_Crop.jpg
+images/photos/our-herd.jpg https://spurlockcattleco.myshopify.com/cdn/shop/files/IMG_20150531_073922861.jpg?width=2400
+images/photos/kids-ice-cream-tees.png https://spurlockcattleco.myshopify.com/cdn/shop/files/image.png?width=1400
+images/photos/homegrown-ohio-dad.png https://spurlockcattleco.myshopify.com/cdn/shop/files/Homegrown_Ohio_farm_dad-1.png?width=1400
+images/photos/baby-onesie.png https://spurlockcattleco.myshopify.com/cdn/shop/files/image_41605241-274f-4e0d-82cf-5fdf5f447b6e.png?width=1400
+images/photos/little-feed-crew-boy.png https://spurlockcattleco.myshopify.com/cdn/shop/files/Little_Feed_Crew_Farm_T-Shirt_Mockup-2.png?width=1400
+images/photos/barn-before-breakfast.png https://spurlockcattleco.myshopify.com/cdn/shop/files/image_c991473e-6f06-4175-969e-4b13d431a8e9.png?width=1400
