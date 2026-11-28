@@ -1,6 +1,6 @@
 {
  "_note": "Edit prices here. The checkout reads this file, so prices you change here are what customers pay. fulfill = 'Ninja POD' or 'In-house'.",
- "checkoutUrl": "",
+ "checkoutUrl": "https://scc-checkout.spurlock-113.workers.dev/",
  "shipping": {
   "flatRate": 5.99,
   "freeOver": 59,
