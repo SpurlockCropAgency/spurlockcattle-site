@@ -1,0 +1,32 @@
+name: Download images
+# Copies product photos (from the old Shopify store) and farm photos (Unsplash)
+# into this repo so the site never depends on Shopify. Runs when the list changes,
+# or by hand from the Actions tab.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - images/download-list.txt
+permissions:
+  contents: write
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download missing images
+        run: |
+          while read -r path url; do
+            [ -z "$path" ] && continue
+            if [ ! -s "$path" ]; then
+              mkdir -p "$(dirname "$path")"
+              curl -fsSL --retry 3 -o "$path" "$url" && echo "got $path" || echo "FAILED $path"
+            fi
+          done < images/download-list.txt
+      - name: Commit images
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add images
+          git diff --cached --quiet || git commit -m "Add downloaded images"
+          git push

@@ -1,0 +1,541 @@
+{
+ "_note": "Edit prices here. The checkout reads this file, so prices you change here are what customers pay. fulfill = 'Ninja POD' or 'In-house'.",
+ "shipping": {
+  "flatRate": 5.99,
+  "freeOver": 75,
+  "countries": [
+   "US"
+  ]
+ },
+ "products": [
+  {
+   "id": "spurlock-cattle-tee",
+   "name": "Spurlock Cattle Tee",
+   "category": "Tees",
+   "blurb": "Our classic steer tee on a soft, garment-dyed Comfort Colors shirt that gets better with every wash.",
+   "fulfill": "Ninja POD",
+   "colors": [
+    {
+     "name": "Granite",
+     "img": "images/products/spurlock-cattle-tee--granite.jpg"
+    },
+    {
+     "name": "Neon Lemon",
+     "img": "images/products/spurlock-cattle-tee--neon-lemon.jpg"
+    },
+    {
+     "name": "Paprika",
+     "img": "images/products/spurlock-cattle-tee--paprika.jpg"
+    },
+    {
+     "name": "Royal Caribe",
+     "img": "images/products/spurlock-cattle-tee--royal-caribe.jpg"
+    },
+    {
+     "name": "Sapphire",
+     "img": "images/products/spurlock-cattle-tee--sapphire.jpg"
+    },
+    {
+     "name": "White",
+     "img": "images/products/spurlock-cattle-tee--white.jpg"
+    }
+   ],
+   "sizes": [
+    {
+     "name": "S",
+     "price": 24.99
+    },
+    {
+     "name": "M",
+     "price": 24.99
+    },
+    {
+     "name": "L",
+     "price": 24.99
+    },
+    {
+     "name": "XL",
+     "price": 24.99
+    },
+    {
+     "name": "2XL",
+     "price": 27.99
+    },
+    {
+     "name": "3XL",
+     "price": 27.99
+    },
+    {
+     "name": "4XL",
+     "price": 27.99
+    }
+   ]
+  },
+  {
+   "id": "ice-cream-drip-tee",
+   "name": "Ice Cream Drip Tee",
+   "category": "Tees",
+   "blurb": "Our steer dipped in ice cream and sprinkles, on a unisex Comfort Colors tee.",
+   "fulfill": "In-house",
+   "colors": [
+    {
+     "name": "Black",
+     "img": "images/products/ice-cream-drip-tee--black.jpg"
+    },
+    {
+     "name": "Chambray",
+     "img": "images/products/ice-cream-drip-tee--chambray.jpg"
+    },
+    {
+     "name": "Neon Pink",
+     "img": "images/products/ice-cream-drip-tee--neon-pink.jpg"
+    },
+    {
+     "name": "Pepper",
+     "img": "images/products/ice-cream-drip-tee--pepper.jpg"
+    },
+    {
+     "name": "White",
+     "img": "images/products/ice-cream-drip-tee--white.jpg"
+    }
+   ],
+   "sizes": [
+    {
+     "name": "S",
+     "price": 24.99
+    },
+    {
+     "name": "M",
+     "price": 24.99
+    },
+    {
+     "name": "L",
+     "price": 24.99
+    },
+    {
+     "name": "XL",
+     "price": 24.99
+    },
+    {
+     "name": "2XL",
+     "price": 27.99
+    },
+    {
+     "name": "3XL",
+     "price": 27.99
+    },
+    {
+     "name": "4XL",
+     "price": 27.99
+    }
+   ]
+  },
+  {
+   "id": "scc-homegrown-ohio",
+   "name": "Homegrown Ohio Tee",
+   "category": "Tees",
+   "blurb": "For anyone proud of where their beef comes from.",
+   "fulfill": "Ninja POD",
+   "colors": [
+    {
+     "name": "Brick",
+     "img": "images/products/scc-homegrown-ohio--brick.jpg"
+    },
+    {
+     "name": "Espresso",
+     "img": "images/products/scc-homegrown-ohio--espresso.jpg"
+    },
+    {
+     "name": "Granite",
+     "img": "images/products/scc-homegrown-ohio--granite.jpg"
+    },
+    {
+     "name": "Pepper",
+     "img": "images/products/scc-homegrown-ohio--pepper.jpg"
+    }
+   ],
+   "sizes": [
+    {
+     "name": "S",
+     "price": 24.99
+    },
+    {
+     "name": "M",
+     "price": 24.99
+    },
+    {
+     "name": "L",
+     "price": 24.99
+    },
+    {
+     "name": "XL",
+     "price": 24.99
+    },
+    {
+     "name": "2XL",
+     "price": 27.99
+    },
+    {
+     "name": "3XL",
+     "price": 27.99
+    },
+    {
+     "name": "4XL",
+     "price": 27.99
+    }
+   ]
+  },
+  {
+   "id": "scc-barn-before-breakfast",
+   "name": "Barn Before Breakfast Tee",
+   "category": "Tees",
+   "blurb": "Chores come first. A tee for the early risers.",
+   "fulfill": "Ninja POD",
+   "colors": [
+    {
+     "name": "Moss",
+     "img": "images/products/scc-barn-before-breakfast--moss.jpg"
+    }
+   ],
+   "sizes": [
+    {
+     "name": "S",
+     "price": 25.99
+    },
+    {
+     "name": "M",
+     "price": 25.99
+    },
+    {
+     "name": "L",
+     "price": 25.99
+    },
+    {
+     "name": "XL",
+     "price": 25.99
+    },
+    {
+     "name": "2XL",
+     "price": 26.99
+    },
+    {
+     "name": "3XL",
+     "price": 27.99
+    },
+    {
+     "name": "4XL",
+     "price": 28.99
+    }
+   ]
+  },
+  {
+   "id": "youth-spurlock-cattle-co-ice-cream-drip-tee",
+   "name": "Ice Cream Drip Tee (Youth)",
+   "category": "Kids",
+   "blurb": "The kids' favorite: our ice cream steer in youth sizes.",
+   "fulfill": "In-house",
+   "colors": [
+    {
+     "name": "Carolina Blue",
+     "img": "images/products/youth-spurlock-cattle-co-ice-cream-drip-tee--carolina-blue.jpg"
+    },
+    {
+     "name": "Jet Black",
+     "img": "images/products/youth-spurlock-cattle-co-ice-cream-drip-tee--jet-black.jpg"
+    },
+    {
+     "name": "Neon Pink",
+     "img": "images/products/youth-spurlock-cattle-co-ice-cream-drip-tee--neon-pink.jpg"
+    },
+    {
+     "name": "White",
+     "img": "images/products/youth-spurlock-cattle-co-ice-cream-drip-tee--white.jpg"
+    },
+    {
+     "name": "Royal",
+     "img": "images/products/youth-spurlock-cattle-co-ice-cream-drip-tee--royal.jpg"
+    }
+   ],
+   "sizes": [
+    {
+     "name": "YXS",
+     "price": 19.99
+    },
+    {
+     "name": "YS",
+     "price": 19.99
+    },
+    {
+     "name": "YM",
+     "price": 19.99
+    },
+    {
+     "name": "YL",
+     "price": 19.99
+    },
+    {
+     "name": "YXL",
+     "price": 19.99
+    }
+   ]
+  },
+  {
+   "id": "blue-scc-shirt",
+   "name": "Spurlock Cattle Tee (Youth)",
+   "category": "Kids",
+   "blurb": "The classic steer tee, sized for young showmen.",
+   "fulfill": "Ninja POD",
+   "colors": [
+    {
+     "name": "Ash",
+     "img": "images/products/blue-scc-shirt--ash.jpg"
+    },
+    {
+     "name": "Carolina Blue",
+     "img": "images/products/blue-scc-shirt--carolina-blue.jpg"
+    },
+    {
+     "name": "Cherry Red",
+     "img": "images/products/blue-scc-shirt--cherry-red.jpg"
+    },
+    {
+     "name": "Royal",
+     "img": "images/products/blue-scc-shirt--royal.jpg"
+    },
+    {
+     "name": "Irish Green",
+     "img": "images/products/blue-scc-shirt--irish-green.jpg"
+    }
+   ],
+   "sizes": [
+    {
+     "name": "YXS",
+     "price": 19.99
+    },
+    {
+     "name": "YS",
+     "price": 19.99
+    },
+    {
+     "name": "YM",
+     "price": 19.99
+    },
+    {
+     "name": "YL",
+     "price": 19.99
+    },
+    {
+     "name": "YXL",
+     "price": 19.99
+    }
+   ]
+  },
+  {
+   "id": "scc-little-feed-crew-youth",
+   "name": "Little Feed Crew Tee (Youth)",
+   "category": "Kids",
+   "blurb": "A calf and its feed tub, for the barn helpers.",
+   "fulfill": "Ninja POD",
+   "colors": [
+    {
+     "name": "Yellow",
+     "img": "images/products/scc-little-feed-crew-youth--yellow.jpg"
+    },
+    {
+     "name": "Awareness Pink",
+     "img": "images/products/scc-little-feed-crew-youth--awareness-pink.jpg"
+    },
+    {
+     "name": "Ice Blue",
+     "img": "images/products/scc-little-feed-crew-youth--ice-blue.jpg"
+    },
+    {
+     "name": "Natural",
+     "img": "images/products/scc-little-feed-crew-youth--natural.jpg"
+    },
+    {
+     "name": "Cherry Blossom",
+     "img": "images/products/scc-little-feed-crew-youth--cherry-blossom.jpg"
+    },
+    {
+     "name": "Ash",
+     "img": "images/products/scc-little-feed-crew-youth--ash.jpg"
+    }
+   ],
+   "sizes": [
+    {
+     "name": "YXS",
+     "price": 19.99
+    },
+    {
+     "name": "YS",
+     "price": 19.99
+    },
+    {
+     "name": "YM",
+     "price": 19.99
+    },
+    {
+     "name": "YL",
+     "price": 19.99
+    },
+    {
+     "name": "YXL",
+     "price": 19.99
+    }
+   ]
+  },
+  {
+   "id": "ice-cream-baby-onesie",
+   "name": "Ice Cream Baby Onesie",
+   "category": "Baby",
+   "blurb": "The ice cream steer for the littlest cattle fans.",
+   "fulfill": "Ninja POD",
+   "colors": [
+    {
+     "name": "Pink",
+     "img": "images/products/ice-cream-baby-onesie--pink.jpg"
+    },
+    {
+     "name": "Turquoise",
+     "img": "images/products/ice-cream-baby-onesie--turquoise.jpg"
+    },
+    {
+     "name": "Black",
+     "img": "images/products/ice-cream-baby-onesie--black.jpg"
+    },
+    {
+     "name": "White",
+     "img": "images/products/ice-cream-baby-onesie--white.jpg"
+    }
+   ],
+   "sizes": [
+    {
+     "name": "0-3 mo",
+     "price": 15.99
+    },
+    {
+     "name": "3-6 mo",
+     "price": 15.99
+    },
+    {
+     "name": "6-12 mo",
+     "price": 15.99
+    },
+    {
+     "name": "12-18 mo",
+     "price": 15.99
+    },
+    {
+     "name": "18-24 mo",
+     "price": 15.99
+    }
+   ]
+  },
+  {
+   "id": "scc-little-feed-crew-baby-onesie",
+   "name": "Little Feed Crew Onesie",
+   "category": "Baby",
+   "blurb": "Soft rib bodysuit with our calf and feed tub design.",
+   "fulfill": "Ninja POD",
+   "colors": [
+    {
+     "name": "Natural",
+     "img": "images/products/scc-little-feed-crew-baby-onesie--natural.jpg"
+    },
+    {
+     "name": "Pink",
+     "img": "images/products/scc-little-feed-crew-baby-onesie--pink.jpg"
+    },
+    {
+     "name": "Heather",
+     "img": "images/products/scc-little-feed-crew-baby-onesie--heather.jpg"
+    },
+    {
+     "name": "Light Blue",
+     "img": "images/products/scc-little-feed-crew-baby-onesie--light-blue.jpg"
+    }
+   ],
+   "sizes": [
+    {
+     "name": "0-3 mo",
+     "price": 15.99
+    },
+    {
+     "name": "3-6 mo",
+     "price": 15.99
+    },
+    {
+     "name": "6-12 mo",
+     "price": 15.99
+    },
+    {
+     "name": "12-18 mo",
+     "price": 15.99
+    },
+    {
+     "name": "18-24 mo",
+     "price": 15.99
+    }
+   ]
+  },
+  {
+   "id": "hat",
+   "name": "Spurlock Cattle Hat",
+   "category": "Hats & gear",
+   "blurb": "Trucker hat with the steer logo and Marysville, Ohio on the front.",
+   "fulfill": "Ninja POD",
+   "colors": [
+    {
+     "name": "Charcoal / White",
+     "img": "images/products/hat--charcoal-white.jpg"
+    },
+    {
+     "name": "Chocolate Chip / Birch",
+     "img": "images/products/hat--chocolate-chip-birch.jpg"
+    },
+    {
+     "name": "Cobalt Blue / Grey",
+     "img": "images/products/hat--cobalt-blue-grey.jpg"
+    },
+    {
+     "name": "Heather Grey / Black",
+     "img": "images/products/hat--heather-grey-black.jpg"
+    },
+    {
+     "name": "Pale Khaki / Loden Green",
+     "img": "images/products/hat--pale-khaki-loden-green.jpg"
+    }
+   ],
+   "sizes": [
+    {
+     "name": "One size",
+     "price": 27.99
+    }
+   ]
+  },
+  {
+   "id": "travel-cooler",
+   "name": "Spurlock Travel Cooler",
+   "category": "Hats & gear",
+   "blurb": "A soft-sided cooler for the truck, the barn, or the fair.",
+   "fulfill": "Ninja POD",
+   "colors": [
+    {
+     "name": "Charcoal",
+     "img": "images/products/travel-cooler--charcoal.jpg"
+    },
+    {
+     "name": "Duck Brown",
+     "img": "images/products/travel-cooler--duck-brown.jpg"
+    }
+   ],
+   "sizes": [
+    {
+     "name": "One size",
+     "price": 34.99
+    }
+   ]
+  }
+ ]
+}
