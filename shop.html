@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop | Spurlock Cattle Co.</title>
+<meta name="description" content="Spurlock Cattle Co. tees, youth shirts, baby onesies, hats and coolers. Made to order in the USA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rokkitt:wght@600;800;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4eddc;--card:#fffaf0;--ink:#1b1712;--soft:#5c5246;--line:#d9cdb4;--black:#141210;--onblack:#f4eddc;--pink:#e2407f;--cyan:#1fb3d1;--green:#4f6d33}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.slab{font-family:Rokkitt,Georgia,serif;text-transform:uppercase;line-height:1.05;margin:0;text-wrap:balance}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:#f4eddcf0;backdrop-filter:blur(8px);border-bottom:2px solid var(--black)}
+.nav{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:Rokkitt,serif;font-weight:900;font-size:22px;text-transform:uppercase;margin-right:auto}
+.brand svg{width:44px;height:30px;fill:var(--black)}
+.nav nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav nav a{text-decoration:none;font-weight:600;padding:10px 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
+.nav nav a:hover{background:var(--line)}
+.cartbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--black);background:var(--black);color:var(--onblack);font-weight:700}
+.cartbtn b{background:var(--pink);color:#fff;border-radius:99px;min-width:24px;height:24px;display:inline-grid;place-items:center;font-size:14px;padding:0 6px}
+.top{background:#141210;color:#f4eddc;position:relative;padding:clamp(56px,7vw,88px) max(5vw,16px) clamp(36px,5vw,56px)}
+.top .drip{position:absolute;left:0;right:0;bottom:-1px;height:40px;transform:scaleY(-1)}
+.top .wrap{max-width:1180px;margin:0 auto}
+.top h1{font-size:clamp(40px,6vw,72px);font-weight:900}
+.top p{color:#cfc3ad;max-width:60ch;margin:12px 0 0;font-size:19px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:44px 0 24px}
+.chip{min-height:44px;padding:0 18px;border-radius:99px;border:2px solid var(--black);background:transparent;font-weight:700}
+.chip[aria-pressed=true]{background:var(--black);color:var(--onblack)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:22px;padding-bottom:72px}
+.prod{background:var(--card);border:2px solid var(--black);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:0;color:inherit}
+.prod .ph{aspect-ratio:1;background:#fff;display:grid;place-items:center;overflow:hidden}
+.prod img{width:100%;height:100%;object-fit:contain;transition:transform .3s}
+.prod:hover img{transform:scale(1.04)}
+.prod .info{padding:14px 16px 16px;display:grid;gap:4px;border-top:2px solid var(--black)}
+.prod h3{font-size:21px;font-weight:800}
+.prod .price{font-weight:700}
+.prod .sw{display:flex;gap:4px;flex-wrap:wrap;color:var(--soft);font-size:14px}
+.ship{background:var(--card);border-block:1px solid var(--line);padding:28px max(5vw,16px)}
+.ship .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:0}
+.ship b{font-family:Rokkitt,serif;text-transform:uppercase;font-size:20px;display:block}
+.ship span{color:var(--soft);font-size:16px}
+/* dialogs */
+dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none}
+dialog::backdrop{background:rgba(20,18,16,.6)}
+.pd{width:min(920px,94vw);max-height:92vh;overflow:auto;background:var(--bg);border:2px solid var(--black);border-radius:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pd .ph{background:#fff;display:grid;place-items:center;border-right:2px solid var(--black)}
+.pd .ph img{width:100%;height:100%;max-height:560px;object-fit:contain}
+.pd .body{padding:26px;display:flex;flex-direction:column;gap:14px;position:relative}
+.pd h2{font-size:34px;font-weight:900;padding-right:44px}
+.close{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:2px solid var(--black);background:var(--card);font-size:22px;line-height:1}
+.lbl{font-weight:700;margin-bottom:6px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:600}
+.opt[aria-pressed=true]{border-color:var(--black);background:var(--black);color:var(--onblack)}
+.qty{display:inline-flex;align-items:center;border:2px solid var(--black);border-radius:10px;overflow:hidden;width:max-content}
+.qty button{width:44px;height:44px;border:0;background:var(--card);font-size:20px;font-weight:700}
+.qty output{min-width:44px;text-align:center;font-weight:700}
+.big{min-height:52px;border-radius:10px;border:2px solid var(--black);background:var(--black);color:var(--onblack);font-weight:700;font-size:18px;padding:0 22px}
+.big.pink{background:var(--pink);border-color:var(--pink);color:#fff}
+.big:disabled{opacity:.5;cursor:not-allowed}
+.pprice{font-size:26px;font-weight:700}
+.muted{color:var(--soft);font-size:15px}
+/* cart drawer */
+.drawer{position:fixed;inset:0 0 0 auto;width:min(440px,100vw);height:100%;max-height:100vh;background:var(--bg);border-left:2px solid var(--black);display:flex;flex-direction:column;margin:0 0 0 auto}
+.drawer header{position:static;display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:var(--black);color:var(--onblack);border:0}
+.drawer header h2{font-size:28px}
+.drawer header .close{position:static;background:transparent;color:var(--onblack);border-color:var(--onblack)}
+.lines{flex:1;overflow:auto;padding:8px 18px;list-style:none;margin:0}
+.line{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.line img{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line)}
+.line .n{font-weight:700;line-height:1.25}
+.line .v{color:var(--soft);font-size:14px}
+.line .r{text-align:right;display:grid;gap:6px;justify-items:end}
+.line .qty button{width:34px;height:34px;font-size:16px}.line .qty output{min-width:28px}
+.rm{border:0;background:none;color:var(--soft);text-decoration:underline;font-size:14px;min-height:32px}
+.foot{padding:16px 18px;border-top:2px solid var(--black);display:grid;gap:10px;background:var(--card)}
+.row{display:flex;justify-content:space-between;gap:12px}
+.row.total{font-weight:700;font-size:20px}
+.empty{padding:40px 0;text-align:center;color:var(--soft)}
+#msg{display:none;background:#fde3ec;border:1.5px solid var(--pink);border-radius:8px;padding:10px 12px;font-size:15px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--black);color:var(--onblack);padding:12px 18px;border-radius:10px;font-weight:600;transition:transform .25s;z-index:50}
+.toast.on{transform:translateX(-50%)}
+footer{background:var(--black);color:var(--onblack);padding:30px max(5vw,16px)}
+footer .in{max-width:1180px;margin:0 auto;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:720px){.pd{grid-template-columns:minmax(0,1fr)}.pd .ph{border-right:0;border-bottom:2px solid var(--black);max-height:46vh}.ship .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.nav nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}.nav nav a{flex:none}}
+@media(prefers-reduced-motion:reduce){.prod img,.toast{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="steer" viewBox="0 0 390 250"><path d="M48 92L62 88L74 76L73 94C100 96 130 84 170 84L330 86C350 86 362 92 366 104C370 116 370 130 366 140C366 160 360 176 352 186L350 238L334 238L334 196C330 192 322 192 318 196L316 238L300 238L300 197C260 203 200 203 150 197L146 238L130 238L128 199C124 195 118 195 114 199L112 238L96 238L96 190C92 176 90 162 86 152C80 160 66 166 50 166C34 166 22 160 20 150C18 140 24 128 30 120C36 106 42 96 48 92Z"/><path d="M364 100C374 130 376 160 372 196L380 214L366 212L364 196C368 162 364 132 358 106Z"/></symbol></defs></svg>
+<header>
+ <div class="nav">
+  <a class="brand" href="index.html"><svg><use href="#steer"/></svg>Spurlock Cattle Co.</a>
+  <nav aria-label="Main"><a href="index.html#about">Our Farm</a><a href="index.html#cattle">Cattle</a><a href="index.html#show">Show Ring</a><a href="shop.html" aria-current="page">Shop</a><a href="index.html#contact">Contact</a></nav>
+  <button class="cartbtn" id="openCart" aria-label="Open cart">Cart <b id="count">0</b></button>
+ </div>
+</header>
+
+<section class="top">
+ <div class="wrap" style="padding:0">
+  <h1>The Spurlock Cattle Co. Store</h1>
+  <p>Tees, youth shirts, baby onesies, hats and gear from our family farm in Marysville, Ohio. Made to order in the USA.</p>
+ </div>
+ <svg class="drip" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V14C1400 14 1395 40 1375 40S1350 14 1310 14 1250 30 1230 30 1200 14 1150 14 1090 44 1070 44 1040 14 980 14 930 26 910 26 880 14 820 14 770 38 750 38 720 14 660 14 610 30 590 30 560 14 500 14 450 42 430 42 400 14 340 14 290 28 270 28 240 14 180 14 130 36 110 36 80 14 0 14Z" fill="#141210"/></svg>
+</section>
+
+<main class="wrap">
+ <div class="filters" role="group" aria-label="Filter products" id="filters"></div>
+ <div class="grid" id="grid"><p class="muted">Loading products…</p></div>
+</main>
+
+<section class="ship">
+ <div class="wrap">
+  <div><b>Made to order</b><span>Each item is printed after you order, so please allow time to make and ship.</span></div>
+  <div><b id="shipline">Shipping</b><span id="shipnote">Flat-rate shipping in the U.S.</span></div>
+  <div><b>Secure checkout</b><span>Payments are handled by Stripe. We never see your card number.</span></div>
+ </div>
+</section>
+
+<footer><div class="in"><div>© <span id="yr">2026</span> Spurlock Cattle Co. · Marysville, Ohio</div><div><a href="index.html">Home</a> · <a href="index.html#contact">Contact</a> · <a href="https://www.facebook.com/SpurlockCattleCo/">Facebook</a></div></div></footer>
+
+<dialog id="pd" aria-labelledby="pdName">
+ <div class="pd">
+  <div class="ph"><img id="pdImg" alt=""></div>
+  <div class="body">
+   <button class="close" data-close aria-label="Close">×</button>
+   <h2 id="pdName"></h2>
+   <div class="pprice" id="pdPrice"></div>
+   <p class="muted" id="pdBlurb" style="margin:0"></p>
+   <div><div class="lbl">Color: <span id="pdColorName"></span></div><div class="opts" id="pdColors"></div></div>
+   <div><div class="lbl">Size</div><div class="opts" id="pdSizes"></div></div>
+   <div><div class="lbl">Quantity</div><div class="qty"><button id="qMinus" aria-label="Less">−</button><output id="qVal">1</output><button id="qPlus" aria-label="More">+</button></div></div>
+   <button class="big" id="addBtn">Add to cart</button>
+  </div>
+ </div>
+</dialog>
+
+<dialog id="cart" aria-labelledby="cartTitle" class="drawer">
+ <header><h2 id="cartTitle">Your cart</h2><button class="close" data-close aria-label="Close cart">×</button></header>
+ <ul class="lines" id="lines"></ul>
+ <div class="foot">
+  <div class="row"><span>Subtotal</span><span id="sub">$0.00</span></div>
+  <div class="row"><span>Shipping</span><span id="shp">—</span></div>
+  <div class="row total"><span>Total</span><span id="tot">$0.00</span></div>
+  <div id="msg" role="alert"></div>
+  <button class="big pink" id="checkout">Check out</button>
+  <div class="muted" style="text-align:center">Taxes, if any, are figured at checkout.</div>
+ </div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+// Paste the address of your Cloudflare checkout helper here once it is set up (see SETUP.md).
+const CHECKOUT_URL = '';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '$' + n.toFixed(2);
+let DATA = {products: [], shipping: {flatRate: 0, freeOver: 0}};
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem('scc-cart') || '[]') } catch (e) {}
+const save = () => { try { localStorage.setItem('scc-cart', JSON.stringify(cart)) } catch (e) {} renderCart() };
+const find = id => DATA.products.find(p => p.id === id);
+const lowHigh = p => { const ps = p.sizes.map(s => s.price); return [Math.min(...ps), Math.max(...ps)] };
+let filter = 'All';
+
+function renderGrid() {
+  const cats = ['All', ...new Set(DATA.products.map(p => p.category))];
+  $('filters').innerHTML = cats.map(c => `<button class="chip" aria-pressed="${c === filter}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  const list = DATA.products.filter(p => filter === 'All' || p.category === filter);
+  $('grid').innerHTML = list.map(p => {
+    const [lo, hi] = lowHigh(p);
+    return `<button class="prod" data-id="${esc(p.id)}"><div class="ph"><img src="${esc(p.colors[0].img)}" alt="${esc(p.name)} in ${esc(p.colors[0].name)}" loading="lazy"></div>
+      <div class="info"><h3>${esc(p.name)}</h3><div class="price">${lo === hi ? money(lo) : 'From ' + money(lo)}</div><div class="sw">${p.colors.length} color${p.colors.length > 1 ? 's' : ''}</div></div></button>`;
+  }).join('');
+}
+
+let cur = null, sel = {};
+function openProduct(id) {
+  cur = find(id); if (!cur) return;
+  sel = {color: cur.colors[0].name, size: cur.sizes.length === 1 ? cur.sizes[0].name : null, qty: 1};
+  $('pdName').textContent = cur.name; $('pdBlurb').textContent = cur.blurb;
+  drawProduct(); $('pd').showModal();
+}
+function drawProduct() {
+  const c = cur.colors.find(c => c.name === sel.color);
+  $('pdImg').src = c.img; $('pdImg').alt = `${cur.name} in ${c.name}`;
+  $('pdColorName').textContent = c.name;
+  $('pdColors').innerHTML = cur.colors.map(c => `<button class="opt" data-color="${esc(c.name)}" aria-pressed="${c.name === sel.color}">${esc(c.name)}</button>`).join('');
+  $('pdSizes').innerHTML = cur.sizes.map(s => `<button class="opt" data-size="${esc(s.name)}" aria-pressed="${s.name === sel.size}">${esc(s.name)}</button>`).join('');
+  const s = cur.sizes.find(s => s.name === sel.size), [lo, hi] = lowHigh(cur);
+  $('pdPrice').textContent = s ? money(s.price) : (lo === hi ? money(lo) : money(lo) + ' – ' + money(hi));
+  $('qVal').textContent = sel.qty;
+  $('addBtn').disabled = !sel.size; $('addBtn').textContent = sel.size ? 'Add to cart' : 'Pick a size';
+}
+
+function lineInfo(l) {
+  const p = find(l.id); if (!p) return null;
+  const s = p.sizes.find(s => s.name === l.size), c = p.colors.find(c => c.name === l.color);
+  if (!s || !c) return null;
+  return {p, s, c};
+}
+function totals() {
+  let sub = 0;
+  cart.forEach(l => { const i = lineInfo(l); if (i) sub += i.s.price * l.qty });
+  const sh = DATA.shipping; const ship = !cart.length ? 0 : (sh.freeOver && sub >= sh.freeOver ? 0 : sh.flatRate);
+  return {sub, ship, tot: sub + ship};
+}
+function renderCart() {
+  cart = cart.filter(l => DATA.products.length === 0 || lineInfo(l));
+  $('count').textContent = cart.reduce((a, l) => a + l.qty, 0);
+  if (!cart.length) $('lines').innerHTML = '<li class="empty">Your cart is empty.</li>';
+  else $('lines').innerHTML = cart.map((l, i) => { const x = lineInfo(l); if (!x) return '';
+    return `<li class="line"><img src="${esc(x.c.img)}" alt=""><div><div class="n">${esc(x.p.name)}</div><div class="v">${esc(l.color)} · ${esc(l.size)}</div><button class="rm" data-rm="${i}">Remove</button></div>
+      <div class="r"><strong>${money(x.s.price * l.qty)}</strong><div class="qty"><button data-dq="${i}" data-d="-1" aria-label="Less">−</button><output>${l.qty}</output><button data-dq="${i}" data-d="1" aria-label="More">+</button></div></div></li>` }).join('');
+  const t = totals();
+  $('sub').textContent = money(t.sub); $('shp').textContent = !cart.length ? '—' : (t.ship ? money(t.ship) : 'Free'); $('tot').textContent = money(t.tot);
+  $('checkout').disabled = !cart.length;
+}
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200) }
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.cat) { filter = t.dataset.cat; renderGrid() }
+  else if (t.classList.contains('prod')) openProduct(t.dataset.id)
+  else if (t.dataset.color) { sel.color = t.dataset.color; drawProduct() }
+  else if (t.dataset.size) { sel.size = t.dataset.size; drawProduct() }
+  else if (t.id === 'qMinus') { sel.qty = Math.max(1, sel.qty - 1); drawProduct() }
+  else if (t.id === 'qPlus') { sel.qty = Math.min(20, sel.qty + 1); drawProduct() }
+  else if (t.id === 'addBtn') {
+    const ex = cart.find(l => l.id === cur.id && l.color === sel.color && l.size === sel.size);
+    if (ex) ex.qty = Math.min(20, ex.qty + sel.qty); else cart.push({id: cur.id, color: sel.color, size: sel.size, qty: sel.qty});
+    save(); $('pd').close(); toast(`Added ${cur.name} to your cart`);
+  }
+  else if (t.hasAttribute('data-close')) t.closest('dialog').close()
+  else if (t.id === 'openCart') { renderCart(); $('cart').showModal() }
+  else if (t.dataset.rm) { cart.splice(+t.dataset.rm, 1); save() }
+  else if (t.dataset.dq) { const l = cart[+t.dataset.dq]; l.qty = Math.max(1, Math.min(20, l.qty + +t.dataset.d)); save() }
+  else if (t.id === 'checkout') checkout();
+});
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close() }));
+
+async function checkout() {
+  const m = $('msg'); m.style.display = 'none';
+  if (!CHECKOUT_URL) { m.textContent = 'Online checkout is almost ready. Until then, message us on Facebook or email spurlock.113@gmail.com to order.'; m.style.display = 'block'; return }
+  const b = $('checkout'); b.disabled = true; b.textContent = 'Opening secure checkout…';
+  try {
+    const r = await fetch(CHECKOUT_URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({items: cart})});
+    const j = await r.json();
+    if (!r.ok || !j.url) throw new Error(j.error || 'Checkout failed');
+    location.href = j.url;
+  } catch (err) {
+    m.textContent = 'Sorry, checkout could not open: ' + err.message + '. Please try again or email spurlock.113@gmail.com.'; m.style.display = 'block';
+    b.disabled = false; b.textContent = 'Check out';
+  }
+}
+
+$('yr').textContent = new Date().getFullYear();
+fetch('products.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
+  DATA = d; renderGrid(); renderCart();
+  const s = d.shipping; $('shipline').textContent = s.freeOver ? `Free shipping over $${s.freeOver}` : 'Shipping';
+  $('shipnote').textContent = `${money(s.flatRate)} flat-rate shipping in the U.S.` + (s.freeOver ? `, free on orders of $${s.freeOver} or more.` : '.');
+  const q = new URLSearchParams(location.search).get('p'); if (q && find(q)) openProduct(q);
+}).catch(() => { $('grid').innerHTML = '<p class="muted">Products could not load. Please refresh the page.</p>' });
+renderCart();
+}
+</script>
+</body>
+</html>
