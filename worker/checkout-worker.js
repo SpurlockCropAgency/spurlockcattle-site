@@ -62,6 +62,8 @@ export default {
     const shipCents = freeShip ? 0 : Math.round((ship.flatRate || 0) * 100);
 
     params.append('mode', 'payment');
+    // Physical goods with shipping: Stripe's Managed Payments (for digital products) must be off.
+    params.append('managed_payments[enabled]', 'false');
     params.append('success_url', `${SITE}/thanks.html`);
     params.append('cancel_url', `${SITE}/shop.html`);
     (ship.countries || ['US']).forEach((c, i) => params.append(`shipping_address_collection[allowed_countries][${i}]`, c));
