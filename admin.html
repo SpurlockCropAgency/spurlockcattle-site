@@ -114,6 +114,9 @@ tr.pdet>td{background:#f7efdc!important;padding:4px 14px 18px}
 .mini .cn{width:150px!important;text-align:left!important}
 .mini input.zero{border-color:var(--red);color:var(--red);font-weight:700;background:#fde3e3}
 .mini input.low{border-color:#c98a00;background:#fff4d6}
+.mini input.offc{background:#e9e4da;color:#8a8073;font-weight:700;text-align:center;border-style:dashed}
+.mini tr.coloff td{opacity:.55}.mini tr.coloff td:first-child,.mini tr.coloff td.showc{opacity:1}
+.showc label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap}.showc input{width:18px;height:18px}
 .mini .tot{font-weight:700;color:var(--soft);padding:0 10px}
 .x{min-height:30px;width:30px;padding:0;border-radius:6px;border:1.5px solid var(--line);background:#fff;color:var(--red);cursor:pointer;font-weight:700}
 .thup{display:block;width:44px;height:44px;border-radius:6px;border:1.5px dashed var(--line);overflow:hidden;cursor:pointer;font-size:11px;line-height:1.1;color:var(--soft);text-align:center;display:grid;place-items:center;background:#fff}
@@ -243,6 +246,11 @@ const skey = (c, s) => c + '|' + s;
 const hasCounts = p => p.stock && Object.keys(p.stock).length > 0;
 const countsOn = p => p.fulfill === 'In-house' || hasCounts(p);
 function stockPill(p) {
+  const hid = p.colors.filter(c => !colorShown(p, c)).length, nOff = (p.off || []).length;
+  const r = stockPill0(p); if (hid === p.colors.length && p.colors.length) return ['bad', 'All colors hidden'];
+  return hid ? [r[0], `${r[1]} · ${hid} color${hid > 1 ? 's' : ''} hidden`] : nOff ? [r[0], `${r[1]} · some sizes off`] : r;
+}
+function stockPill0(p) {
   if (!countsOn(p)) return ['pod', 'Made to order'];
   const st = p.stock || {}, keys = p.colors.flatMap(c => p.sizes.map(s => skey(c.name, s.name))).filter(k => typeof st[k] === 'number');
   if (!keys.length) return ['muted', 'Not counted'];
@@ -285,10 +293,11 @@ function productDetail(p, i) {
   const sizeHead = p.sizes.map((s, k) => `<th><div class="szn"><input type="text" id="sn-${i}-${k}" data-sname="${i}:${k}" value="${E(s.name)}" aria-label="Size name"><button class="x" data-del="${base}.sizes" data-i="${k}" data-file="products" aria-label="Delete size ${E(s.name)}">✕</button></div></th>`).join('');
   const priceRow = p.sizes.map((s, k) => `<td><input type="number" step="0.01" min="0" inputmode="decimal" id="sp-${i}-${k}" data-p="${base}.sizes.${k}.price" data-file="products" data-num data-pricecell="${i}" value="${E(s.price)}" aria-label="${E(s.name)} price"></td>`).join('');
   const colorRows = p.colors.map((c, ci) => {
-    let tot = 0; const cells = counting ? p.sizes.map((s, k) => { const v = st[skey(c.name, s.name)]; if (typeof v === 'number') tot += v;
-      const cls = typeof v !== 'number' ? '' : v === 0 ? 'zero' : v <= 2 ? 'low' : '';
-      return `<td><input type="text" inputmode="numeric" class="${cls}" id="st-${i}-${ci}-${k}" data-stock="${i}" data-c="${ci}" data-s="${k}" value="${typeof v === 'number' ? v : ''}" aria-label="${E(c.name)} ${E(s.name)} on hand"></td>` }).join('') + `<td class="tot" id="tot-${i}-${ci}">${tot}</td>` : '';
-    return `<tr><td><label class="thup" title="${c.img ? 'Replace photo' : 'Add photo'}">${c.img ? `<img src="${E(pendingPreviews[c.img] || c.img)}" alt="">` : 'Add photo'}<input type="file" accept="image/*" hidden data-upload="${base}.colors.${ci}.img" data-file="products"></label></td>
+    let tot = 0; const cells = p.sizes.map((s, k) => { const off = isOff(p, c.name, s.name), v = off ? 'N' : st[skey(c.name, s.name)]; if (typeof v === 'number') tot += v;
+      const cls = off ? 'offc' : typeof v !== 'number' ? '' : v === 0 ? 'zero' : v <= 2 ? 'low' : '';
+      return `<td><input type="text" class="${cls}" id="st-${i}-${ci}-${k}" data-stock="${i}" data-c="${ci}" data-s="${k}" value="${typeof v === 'number' || off ? v : ''}" placeholder="${counting ? '' : '✓'}" aria-label="${E(c.name)} ${E(s.name)}: ${counting ? 'number on hand, ' : ''}N to not offer"></td>` }).join('') + (counting ? `<td class="tot" id="tot-${i}-${ci}">${tot}</td>` : '');
+    const shown = colorShown(p, c);
+    return `<tr class="${shown ? '' : 'coloff'}" id="cr-row-${i}-${ci}"><td class="showc"><label title="Show this color on the site"><input type="checkbox" data-cshow="${i}:${ci}"${c.hidden ? '' : ' checked'}>Show</label></td><td><label class="thup" title="${c.img ? 'Replace photo' : 'Add photo'}">${c.img ? `<img src="${E(pendingPreviews[c.img] || c.img)}" alt="">` : 'Add photo'}<input type="file" accept="image/*" hidden data-upload="${base}.colors.${ci}.img" data-file="products"></label></td>
       <td><input type="text" class="cn" id="cn-${i}-${ci}" data-cname="${i}:${ci}" value="${E(c.name)}" placeholder="Color name" aria-label="Color name"></td>${cells}
       <td><button class="x" data-del="${base}.colors" data-i="${ci}" data-file="products" aria-label="Delete color ${E(c.name)}">✕</button></td></tr>`;
   }).join('');
@@ -296,10 +305,10 @@ function productDetail(p, i) {
     <div class="pd2">${field(A('blurb', 'Short description'), base + '.blurb', 'products')}${field(A('details', 'Product details', 'Shirt brand, fabric and fit, e.g. Comfort Colors 1717, 100% cotton.'), base + '.details', 'products')}</div>
     <div><div class="pdh"><h3>Sizes and prices</h3><div class="ctl" style="margin:0"><span class="hint" style="align-self:center">Fill all sizes:</span>${PRESETS.map((pr, k) => `<button class="btn sm" data-preset="${i}:${k}">${pr[0]}</button>`).join('')}</div></div>
       <div class="mini"><table><tr><th>Size</th>${sizeHead}<th></th></tr><tr><td><strong>Price $</strong></td>${priceRow}<td><button class="btn sm" data-add="${base}.sizes" data-file="products">+ Size</button></td></tr></table></div></div>
-    <div><div class="pdh"><h3>Colors, photos${counting ? ' and stock on hand' : ''}</h3>${counting ? `<div class="fillw"><label for="fill-${i}">Fill empty boxes with</label><input type="text" inputmode="numeric" id="fill-${i}" value="6"><button class="btn sm" data-fill="${i}">Fill</button></div>` : ''}</div>
-      <div class="mini"><table><tr><th>Photo</th><th>Color</th>${counting ? p.sizes.map(s => `<th>${E(s.name)}</th>`).join('') + '<th>Total</th>' : ''}<th></th></tr>${colorRows}</table></div>
+    <div><div class="pdh"><h3>Colors, photos, ${counting ? 'stock and ' : ''}sizes offered</h3>${counting ? `<div class="fillw"><label for="fill-${i}">Fill empty boxes with</label><input type="text" inputmode="numeric" id="fill-${i}" value="6"><button class="btn sm" data-fill="${i}">Fill</button></div>` : ''}</div>
+      <div class="mini"><table><tr><th>On site</th><th>Photo</th><th>Color</th>${p.sizes.map(s => `<th>${E(s.name)}</th>`).join('')}${counting ? '<th>Total</th>' : ''}<th></th></tr>${colorRows}</table></div>
       <div class="ctl"><button class="btn sm" data-add="${base}.colors" data-file="products">+ Add a color</button></div>
-      ${counting ? '<div class="legend"><span><strong style="color:var(--red)">0</strong> = shows Sold out on the site</span><span><strong style="color:#9a6200">1–2</strong> = running low</span><span>Empty box = not counting it (always for sale)</span><span>Counts don\'t go down on their own yet. Lower them after you fill orders.</span></div>' : '<p class="hint" style="margin-top:8px">Ninja POD prints this when someone orders, so there\'s nothing to count. Switch "Who makes it" to In-house if you press it yourself.</p>'}</div>
+      ${counting ? '<div class="legend"><span><strong>N</strong> = not offered: that size is hidden for that color</span><span><strong style="color:var(--red)">0</strong> = shows Sold out on the site</span><span><strong style="color:#9a6200">1–2</strong> = running low</span><span>Empty box = not counting it (always for sale)</span><span>Counts don\'t go down on their own yet. Lower them after you fill orders.</span></div>' : '<div class="legend"><span>Empty box = offered (Ninja POD prints it when ordered)</span><span>Type <strong>N</strong> = not offered: that size is hidden for that color</span><span>All sizes <strong>N</strong>, or <em>Show</em> unticked = the whole color is hidden</span></div>'}<p class="hint" style="margin-top:6px">Hidden colors and sizes stay saved here, so you can bring them back anytime.</p></div>
     ${sizeChartEditor(p, i)}
     <div class="ctl">${i > 0 ? `<button class="btn sm" data-move="products" data-i="${i}" data-d="-1" data-file="products">↑ Move up</button>` : ''}${i < PP().length - 1 ? `<button class="btn sm" data-move="products" data-i="${i}" data-d="1" data-file="products">↓ Move down</button>` : ''}<button class="btn sm del" data-del="products" data-i="${i}" data-file="products">Delete product</button></div>
   </div></td></tr>`;
@@ -319,12 +328,16 @@ function stockUI(i) {
   const p = PP()[i], st = p.stock || {}, [tone, label] = stockPill(p), pill = document.getElementById('pill-' + i);
   if (pill) { pill.className = 'pill ' + tone; pill.textContent = label }
   p.colors.forEach((c, ci) => { let tot = 0;
-    p.sizes.forEach((s, k) => { const v = st[skey(c.name, s.name)], el = document.getElementById(`st-${i}-${ci}-${k}`); if (typeof v === 'number') tot += v;
-      if (el) el.className = typeof v !== 'number' ? '' : v === 0 ? 'zero' : v <= 2 ? 'low' : '' });
+    p.sizes.forEach((s, k) => { const off = isOff(p, c.name, s.name), v = st[skey(c.name, s.name)], el = document.getElementById(`st-${i}-${ci}-${k}`); if (!off && typeof v === 'number') tot += v;
+      if (el) el.className = off ? 'offc' : typeof v !== 'number' ? '' : v === 0 ? 'zero' : v <= 2 ? 'low' : '' });
+    const row = document.getElementById(`cr-row-${i}-${ci}`); if (row) row.classList.toggle('coloff', !colorShown(p, c));
     const t = document.getElementById(`tot-${i}-${ci}`); if (t) t.textContent = tot });
 }
-function renameStock(p, fn) { if (!p.stock) return; const n = {}; for (const [k, v] of Object.entries(p.stock)) n[fn(k)] = v; p.stock = n }
+function renameStock(p, fn) { if (p.stock) { const n = {}; for (const [k, v] of Object.entries(p.stock)) n[fn(k)] = v; p.stock = n } if (p.off) p.off = p.off.map(fn) }
+const isOff = (p, c, s) => (p.off || []).includes(skey(c, s));
+const colorShown = (p, c) => !c.hidden && p.sizes.some(s => !isOff(p, c.name, s.name));
 function cleanStock(p) {
+  if (p.off) { const ok = new Set(p.colors.flatMap(c => p.sizes.map(s => skey(c.name, s.name)))); p.off = [...new Set(p.off)].filter(k => ok.has(k)); if (!p.off.length) delete p.off }
   if (!p.stock) return; const keep = new Set(p.colors.flatMap(c => p.sizes.map(s => skey(c.name, s.name))));
   for (const k of Object.keys(p.stock)) if (!keep.has(k) || typeof p.stock[k] !== 'number') delete p.stock[k];
   if (!Object.keys(p.stock).length) delete p.stock;
@@ -450,11 +463,16 @@ app.addEventListener('input', e => {
   if (t.id === 'pq') { pq = t.value.trim().toLowerCase(); document.querySelectorAll('tr.prow').forEach(r => { const p = P[+r.dataset.pi]; const hide = pq && !(p.name || '').toLowerCase().includes(pq); r.hidden = hide; const d = r.nextElementSibling; if (d && d.classList.contains('pdet')) d.hidden = hide }); return }
   if (t.dataset.pricecell != null) { const i = +t.dataset.pricecell; ['b', 'p'].forEach(g => { const td = document.getElementById(`prc-${i}-${g}`); if (td) td.innerHTML = priceCell(P[i], i, g === 'p') }); return }
   if (t.dataset.show != null) { P[+t.dataset.show].hidden = !t.checked; return rerender() }
+  if (t.dataset.cshow != null) { const [i, ci] = t.dataset.cshow.split(':').map(Number), c = P[i].colors[ci]; if (t.checked) delete c.hidden; else c.hidden = true; stockUI(i); return refreshSavebar() }
   if (t.dataset.chartfrom != null && t.value !== '') { P[+t.dataset.chartfrom].sizeChart = JSON.parse(JSON.stringify(P[+t.value].sizeChart)); return rerender() }
   if (t.dataset.pgroup) { const [i, g] = t.dataset.pgroup.split(':'), v = Math.round(parseFloat(t.value) * 100) / 100; if (!(v >= 0)) return;
     P[+i].sizes.forEach((s, k) => { if (PLUS.test(s.name) === (g === 'plus')) { s.price = v; const el = document.getElementById(`sp-${i}-${k}`); if (el) el.value = v } }); return refreshSavebar() }
   if (t.dataset.stock != null) { const p = P[+t.dataset.stock], c = p.colors[+t.dataset.c], s = p.sizes[+t.dataset.s], v = t.value.trim(), k = skey(c.name, s.name);
-    p.stock = p.stock || {}; if (v === '') delete p.stock[k]; else { const n = parseInt(v, 10); if (isNaN(n) || n < 0) return; p.stock[k] = n }
+    const wasOff = isOff(p, c.name, s.name);
+    if (/^n/i.test(v)) { if (t.value !== 'N') t.value = 'N'; p.off = [...new Set([...(p.off || []), k])]; if (p.stock) { delete p.stock[k]; if (!Object.keys(p.stock).length) delete p.stock } }
+    else { if (wasOff) { p.off = p.off.filter(x => x !== k); if (!p.off.length) delete p.off }
+      if (v === '') { if (p.stock) { delete p.stock[k]; if (!Object.keys(p.stock).length) delete p.stock } }
+      else { const n = parseInt(v, 10); if (isNaN(n) || n < 0) { t.value = ''; return refreshSavebar() } p.stock = p.stock || {}; p.stock[k] = n } }
     stockUI(+t.dataset.stock); return refreshSavebar() }
   if (t.dataset.cname) { const [i, ci] = t.dataset.cname.split(':').map(Number), p = P[i], old = p.colors[ci].name, nu = t.value;
     renameStock(p, k => { const [c, s] = k.split('|'); return c === old ? skey(nu, s) : k }); p.colors[ci].name = nu; return refreshSavebar() }

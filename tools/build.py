@@ -16,7 +16,24 @@ TODAY = datetime.date.today().isoformat()
 
 C = json.load(open(os.path.join(ROOT, 'content.json'), encoding='utf-8'))
 P = json.load(open(os.path.join(ROOT, 'products.json'), encoding='utf-8'))
-PRODUCTS = [p for p in P['products'] if not p.get('hidden')]
+
+def offered(p):
+    """Copy of a product with only what's for sale: drops colors marked hidden
+    or with every size set to N (not offered), and sizes that are N for every
+    remaining color. Returns None if nothing is left to sell."""
+    off = set(p.get('off', []))
+    colors = [c for c in p['colors'] if not c.get('hidden') and any(f"{c['name']}|{s['name']}" not in off for s in p['sizes'])]
+    sizes = [s for s in p['sizes'] if any(f"{c['name']}|{s['name']}" not in off for c in colors)]
+    if not colors or not sizes: return None
+    q = dict(p, colors=colors, sizes=sizes)
+    keep = {f"{c['name']}|{s['name']}" for c in colors for s in sizes}
+    q['off'] = sorted(k for k in off if k in keep)
+    if not q['off']: q.pop('off')
+    if p.get('stock'): q['stock'] = {k: v for k, v in p['stock'].items() if k in keep}
+    return q
+
+PRODUCTS = [q for q in (offered(p) for p in P['products'] if not p.get('hidden')) if q]
+def is_off(p, c, s): return f"{c}|{s}" in p.get('off', [])
 SHIP = P.get('shipping', {})
 
 e = lambda s: html.escape(str(s if s is not None else ''), quote=True)
@@ -311,6 +328,7 @@ def build_product(p):
     variants = []
     for c in p['colors']:
         for s in p['sizes']:
+            if is_off(p, c['name'], s['name']): continue
             variants.append({'@type': 'Product', 'sku': f"{p['id']}-{slug(c['name'])}-{slug(s['name'])}", 'name': f"{p['name']} - {c['name']} / {s['name']}", 'color': c['name'], 'size': s['name'], 'image': absimg(c['img']),
                              'offers': {'@type': 'Offer', 'url': f"{SITE}/shop/{p['id']}/?color={quote_plus(c['name'])}", 'price': f"{s['price']:.2f}", 'priceCurrency': 'USD', 'availability': 'https://schema.org/OutOfStock' if (p.get('stock') or {}).get(c['name'] + '|' + s['name']) == 0 else 'https://schema.org/InStock', 'itemCondition': 'https://schema.org/NewCondition', 'shippingDetails': offer_ship}})
     ld = {'@context': 'https://schema.org', '@type': 'ProductGroup', 'name': p['name'], 'description': p.get('blurb', ''), 'url': f"{SITE}/shop/{p['id']}/", 'productGroupID': p['id'],
@@ -415,10 +433,13 @@ f.addEventListener('submit',function(ev){ev.preventDefault();var btn=f.querySele
 def main():
     if os.path.exists(OUT): shutil.rmtree(OUT)
     os.makedirs(OUT)
-    for name in ['images', 'assets', 'admin.html', 'thanks.html', 'favicon.png', 'products.json', 'content.json', 'CNAME', '.nojekyll']:
+    for name in ['images', 'assets', 'admin.html', 'thanks.html', 'favicon.png', 'content.json', 'CNAME', '.nojekyll']:
         src = os.path.join(ROOT, name)
         if os.path.isdir(src): shutil.copytree(src, os.path.join(OUT, name))
         elif os.path.exists(src): shutil.copy2(src, os.path.join(OUT, name))
+    # The live product list holds only what's for sale, so the shop, cart and checkout all follow the admin's Show / N settings.
+    live = {k: v for k, v in P.items() if k != 'products'}; live['products'] = PRODUCTS
+    open(os.path.join(OUT, 'products.json'), 'w', encoding='utf-8').write(json.dumps(live, ensure_ascii=False, indent=1))
     build_home(); build_shop(); [build_product(p) for p in PRODUCTS]; build_cattle(); build_policies(); build_order_status()
     # old shop.html links keep working
     write('/shop.html', '<!DOCTYPE html><meta charset="utf-8"><title>Shop</title><link rel="canonical" href="https://spurlockcattle.com/shop/"><meta http-equiv="refresh" content="0;url=/shop/"><script>var p=new URLSearchParams(location.search).get("p");location.replace(p?"/shop/"+encodeURIComponent(p)+"/":"/shop/")</script>')

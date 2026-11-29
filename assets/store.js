@@ -11,7 +11,9 @@
   const find = id => DATA.products.find(p => p.id === id && !p.hidden);
   // Stock: products.json "stock" holds counts by "Color|Size". No number means not counted (always for sale); 0 means sold out.
   const left = (p, color, size) => { const v = p && p.stock && p.stock[color + '|' + size]; return typeof v === 'number' ? v : 99 };
-  const info = l => { const p = find(l.id); if (!p) return null; const s = p.sizes.find(s => s.name === l.size), c = p.colors.find(c => c.name === l.color); return s && c ? {p, s, c} : null };
+  // "off" lists Color|Size pairs set to N (not offered) in the admin: hidden on the site.
+  const isOff = (p, color, size) => !!(p && p.off && p.off.includes(color + '|' + size));
+  const info = l => { const p = find(l.id); if (!p) return null; const s = p.sizes.find(s => s.name === l.size), c = p.colors.find(c => c.name === l.color); return s && c && !isOff(p, c.name, s.name) ? {p, s, c} : null };
   const track = (name, params) => { try { window.gtag && gtag('event', name, params); window.fbq && fbq('track', name === 'add_to_cart' ? 'AddToCart' : name === 'begin_checkout' ? 'InitiateCheckout' : name, params) } catch (e) {} };
 
   // drawer markup
@@ -51,6 +53,7 @@
   window.SCC = {
     add(id, color, size, qty) {
       const p = find(id), lim = Math.min(20, left(p, color, size));
+      if (!p || isOff(p, color, size)) return toast('Sorry, that one is not available');
       if (lim <= 0) return toast('Sorry, that one just sold out');
       const ex = cart.find(l => l.id === id && l.color === color && l.size === size);
       if (ex) ex.qty = Math.min(lim, ex.qty + qty); else cart.push({id, color, size, qty: Math.min(lim, qty)});
@@ -102,15 +105,18 @@
     const q = new URLSearchParams(location.search).get('color');
     const sel = {color: (p.colors.find(c => c.name === q) || p.colors[0]).name, size: p.sizes.length === 1 ? p.sizes[0].name : null, qty: 1};
     const draw = () => {
-      if (sel.size && left(p, sel.color, sel.size) <= 0) sel.size = p.sizes.length === 1 ? sel.size : null;
+      const avail = p.sizes.filter(z => !isOff(p, sel.color, z.name));
+      if (sel.size && isOff(p, sel.color, sel.size)) sel.size = null;
+      if (!sel.size && avail.length === 1 && left(p, sel.color, avail[0].name) > 0) sel.size = avail[0].name;
+      if (sel.size && left(p, sel.color, sel.size) <= 0) sel.size = avail.length === 1 ? sel.size : null;
       const c = p.colors.find(c => c.name === sel.color), s = p.sizes.find(s => s.name === sel.size), n = s ? left(p, sel.color, s.name) : 99;
       sel.qty = Math.max(1, Math.min(sel.qty, n));
       $('#mainImg').src = '/' + c.img; $('#mainImg').alt = `${p.name} in ${c.name}`;
       $('#colorName').textContent = c.name; $('#qtyOut').textContent = sel.qty;
       document.querySelectorAll('[data-color]').forEach(b => b.setAttribute('aria-pressed', b.dataset.color === sel.color));
-      document.querySelectorAll('[data-size]').forEach(b => { const out = left(p, sel.color, b.dataset.size) <= 0; b.setAttribute('aria-pressed', b.dataset.size === sel.size); b.disabled = out; b.classList.toggle('soldout', out); b.title = out ? 'Sold out in ' + sel.color : '' });
-      const allOut = p.sizes.every(z => left(p, sel.color, z.name) <= 0);
-      const lo = Math.min(...p.sizes.map(s => s.price)), hi = Math.max(...p.sizes.map(s => s.price));
+      document.querySelectorAll('[data-size]').forEach(b => { const no = isOff(p, sel.color, b.dataset.size), out = left(p, sel.color, b.dataset.size) <= 0; b.hidden = no; b.setAttribute('aria-pressed', b.dataset.size === sel.size); b.disabled = out || no; b.classList.toggle('soldout', out); b.title = out ? 'Sold out in ' + sel.color : '' });
+      const allOut = avail.every(z => left(p, sel.color, z.name) <= 0);
+      const lo = Math.min(...avail.map(s => s.price)), hi = Math.max(...avail.map(s => s.price));
       $('#price').textContent = s ? money(s.price) : lo === hi ? money(lo) : money(lo) + ' – ' + money(hi);
       const add = $('#addBtn'); add.disabled = !sel.size || allOut || n <= 0;
       add.textContent = allOut ? `Sold out in ${sel.color}` : n <= 0 ? 'Sold out' : sel.size ? `Add to cart — ${money(s.price * sel.qty)}` : 'Choose a size';
