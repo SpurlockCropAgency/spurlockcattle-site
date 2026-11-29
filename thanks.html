@@ -23,9 +23,12 @@ a.alt{background:transparent;color:#141210;border:2px solid #141210}
  <img src="images/brand/logo-badge-black.png" alt="Spurlock Cattle Co." style="width:220px;height:auto">
  <h1>Thanks for your order!</h1>
  <p>Your payment went through, and a receipt is on its way to your email. Everything is made to order, so we'll get started on it and ship it to you as soon as it's ready.</p>
+ <p id="ono" hidden>Your order number is <strong id="onoNum"></strong>.</p>
+ <p>Check on it anytime at <strong>spurlockcattle.com/order-status</strong> with your email and ZIP code.</p>
  <p>Questions? Email <strong>spurlock.113@gmail.com</strong> or call <strong>(937) 243-1840</strong>.</p>
- <a href="shop.html">Keep shopping</a><a class="alt" href="index.html">Back to the farm</a>
+ <a href="/order-status/">Check order status</a><a class="alt" href="/shop/">Keep shopping</a>
 </div>
-<script>try{localStorage.removeItem('scc-cart')}catch(e){}</script>
+<script>try{localStorage.removeItem('scc-cart')}catch(e){}
+var id=new URLSearchParams(location.search).get('order')||'';if(/^cs_[A-Za-z0-9_]+$/.test(id)){document.getElementById('onoNum').textContent='SCC-'+id.slice(-6).toUpperCase();document.getElementById('ono').hidden=false}</script>
 </body>
 </html>

@@ -116,7 +116,7 @@ def footer():
 <footer class="site-foot"><div class="wrap">
  <div><img src="/images/brand/logo-badge-cream.png" alt="Spurlock Cattle Co." width="1000" height="659" loading="lazy"></div>
  <div><h4>Cattle</h4><ul><li><a href="/cattle/">Cattle for sale</a></li><li><a href="/#show">Show ring</a></li><li><a href="/#farm">Our farm</a></li></ul></div>
- <div><h4>Shop</h4><ul><li><a href="/shop/">All products</a></li>{''.join(f'<li><a href="/shop/#{slug(c)}">{e(c)}</a></li>' for c in cats)}<li><a href="/policies/">Shipping &amp; returns</a></li></ul></div>
+ <div><h4>Shop</h4><ul><li><a href="/shop/">All products</a></li>{''.join(f'<li><a href="/shop/#{slug(c)}">{e(c)}</a></li>' for c in cats)}<li><a href="/order-status/">Order status</a></li><li><a href="/policies/">Shipping &amp; returns</a></li></ul></div>
  <div><h4>Contact</h4><ul><li>{e(CT.get('address1'))}<br>{e(CT.get('address2'))}</li>{f'<li><a href="tel:{TEL}">{e(CT["phone"])}</a></li>' if TEL else ''}<li><a href="mailto:{e(CT.get('email'))}">{e(CT.get('email'))}</a></li>{f'<li><a href="{e(CT["facebook"])}">Facebook</a></li>' if CT.get('facebook') else ''}</ul></div>
  <div class="copy">© {datetime.date.today().year} Spurlock Cattle Co. · Marysville, Ohio</div>
 </div></footer>
@@ -365,6 +365,52 @@ def build_policies():
     write('/404.html', head('Page not found | Spurlock Cattle Co.', 'Page not found.', '/404.html') + header() +
           '<div class="wrap" style="padding:80px var(--pad);text-align:center"><h1>This page wandered off</h1><p class="lede" style="margin:16px auto 28px">Let\'s get you back to the herd.</p><div class="ctas" style="justify-content:center"><a class="btn primary" href="/cattle/">See cattle</a><a class="btn" href="/shop/">Shop apparel</a></div></div>' + footer())
 
+# ---------- order status ----------
+def build_order_status():
+    api = json.dumps((P.get('checkoutUrl') or '').rstrip('/'))
+    mail = e(CT.get('email', ''))
+    call = (' or call <a href="tel:%s">%s</a>' % (TEL, e(CT.get('phone', '')))) if TEL else ''
+    body = '''<div class="wrap" style="padding:48px var(--pad) 80px;max-width:760px">
+ <div class="label">Your order</div>
+ <h1 style="font-size:clamp(34px,4vw,48px)">Check your order status</h1>
+ <p class="lede" style="margin:12px 0 24px">Enter the email you ordered with and the ZIP code it ships to.</p>
+ <form class="form" id="osForm" novalidate>
+  <div class="row2"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>ZIP code<input name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10" required></label></div>
+  <button class="btn primary" type="submit">Find my order</button>
+ </form>
+ <div id="osOut" class="os-out" role="status" aria-live="polite"></div>
+ <p style="margin-top:28px;color:var(--muted)">Everything is made to order, so most orders ship within 1 to 2 weeks. Questions? Email <a href="mailto:__MAIL__">__MAIL__</a>__CALL__.</p>
+</div>
+<script>
+(function(){var API=__API__;var STEPS=['Order received','Being made','Shipped','Delivered'];
+var f=document.getElementById('osForm'),out=document.getElementById('osOut');
+var help='Please email us and we will look it up for you.';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function day(t){return new Date(t*1000).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}
+function msg(t){out.innerHTML='<p class="os-msg">'+esc(t)+'</p>'}
+function card(o){var at=o.status==='Canceled'?-1:STEPS.indexOf(o.status);
+ var h='<article class="os-card"><div class="os-head"><div><div class="label">Order '+esc(o.no)+'</div><div class="os-date">Placed '+day(o.date)+' &middot; $'+(o.total/100).toFixed(2)+'</div></div><span class="os-badge'+(o.status==='Canceled'?' off':'')+'">'+esc(o.status)+'</span></div>';
+ if(at>=0)h+='<ol class="os-steps">'+STEPS.map(function(s,i){return '<li class="'+(i<=at?'done':'')+(i===at?' now':'')+'">'+s+'</li>'}).join('')+'</ol>';
+ if(o.tracking)h+='<p class="os-track">'+esc(o.carrier||'Tracking')+' tracking: '+(o.trackUrl?'<a href="'+esc(o.trackUrl)+'" target="_blank" rel="noopener">'+esc(o.tracking)+'</a>':esc(o.tracking))+'</p>';
+ h+='<ul class="os-items">'+(o.items||[]).map(function(i){return '<li>'+(i.qty>1?i.qty+' &times; ':'')+esc(i.name)+(i.color?' &middot; '+esc(i.color):'')+(i.size?' &middot; '+esc(i.size):'')+'</li>'}).join('')+'</ul></article>';
+ return h}
+f.addEventListener('submit',function(ev){ev.preventDefault();var btn=f.querySelector('button');
+ var email=f.elements.email.value.trim(),zip=f.elements.zip.value.trim();
+ if(!email||!zip){msg('Enter your email and ZIP code.');return}
+ btn.disabled=true;btn.textContent='Looking...';out.innerHTML='';
+ fetch(API+'/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,zip:zip})})
+ .then(function(r){return r.json().then(function(j){return{r:r,j:j}})})
+ .then(function(x){var j=x.j;
+  if(!x.r.ok&&j&&j.error&&/ZIP|email/i.test(j.error)&&!/cart/i.test(j.error))return msg(j.error);
+  if(!x.r.ok||!Array.isArray(j.orders))return msg('Order lookup is not working right now. '+help);
+  if(!j.orders.length)return msg('We could not find an order for that email and ZIP code. Check for typos, or try the email on your receipt. Still stuck? '+help);
+  out.innerHTML=j.orders.map(card).join('')})
+ .catch(function(){msg('Order lookup is not working right now. '+help)})
+ .then(function(){btn.disabled=false;btn.textContent='Find my order'})});
+})();
+</script>'''.replace('__API__', api).replace('__MAIL__', mail).replace('__CALL__', call)
+    page('/order-status/', 'Order Status | Spurlock Cattle Co.', 'Check the status and tracking of your Spurlock Cattle Co. order with your email and ZIP code.', body, priority='0.3')
+
 # ---------- copy static + build ----------
 def main():
     if os.path.exists(OUT): shutil.rmtree(OUT)
@@ -373,7 +419,7 @@ def main():
         src = os.path.join(ROOT, name)
         if os.path.isdir(src): shutil.copytree(src, os.path.join(OUT, name))
         elif os.path.exists(src): shutil.copy2(src, os.path.join(OUT, name))
-    build_home(); build_shop(); [build_product(p) for p in PRODUCTS]; build_cattle(); build_policies()
+    build_home(); build_shop(); [build_product(p) for p in PRODUCTS]; build_cattle(); build_policies(); build_order_status()
     # old shop.html links keep working
     write('/shop.html', '<!DOCTYPE html><meta charset="utf-8"><title>Shop</title><link rel="canonical" href="https://spurlockcattle.com/shop/"><meta http-equiv="refresh" content="0;url=/shop/"><script>var p=new URLSearchParams(location.search).get("p");location.replace(p?"/shop/"+encodeURIComponent(p)+"/":"/shop/")</script>')
     sm = ''.join(f'<url><loc>{SITE}{p}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>' for p, pr in PAGES)

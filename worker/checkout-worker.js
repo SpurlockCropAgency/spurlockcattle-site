@@ -6,6 +6,12 @@
 // POST /webhook   Stripe calls this after a payment. The signature is checked,
 //                 then (optionally) an order email is sent to you with every
 //                 item, size, color, who makes it, and the ship-to address.
+// POST /status    Order status page: a customer's email + ZIP code returns their
+//                 orders with status and tracking. Nothing else about the order.
+// POST /admin/orders, /admin/order
+//                 Orders tab on the admin page: list orders, set status and tracking.
+//                 Only works with the same GitHub admin key the admin page uses.
+//                 Status and tracking are saved on the order in Stripe (metadata).
 //
 // Cloudflare secrets (Worker > Settings > Variables and Secrets), never in this file:
 //   STRIPE_SECRET_KEY      Stripe restricted key (rk_...) with Checkout Sessions: Write
@@ -13,10 +19,19 @@
 //   RESEND_API_KEY         Optional: resend.com key, to email you each order
 //   NOTIFY_EMAIL           Optional: where order emails go
 //   FROM_EMAIL             Optional: verified sender, e.g. orders@spurlockcattle.com
+//                          (needed to email customers when an order ships)
 
 const SITE = 'https://spurlockcattle.com';
 const ALLOWED_ORIGINS = [SITE, 'https://www.spurlockcattle.com'];
 const STRIPE_VERSION = '2026-11-18.endive';
+const REPO = 'SpurlockCropAgency/spurlockcattle-site';
+const STATUSES = ['Order received', 'Being made', 'Shipped', 'Delivered', 'Canceled'];
+const CARRIERS = {
+  USPS: n => `https://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(n)}`,
+  UPS: n => `https://www.ups.com/track?tracknum=${encodeURIComponent(n)}`,
+  FedEx: n => `https://www.fedex.com/fedextrack/?trknbr=${encodeURIComponent(n)}`,
+};
+const orderNo = id => 'SCC-' + String(id).slice(-6).toUpperCase();
 
 const stripe = (env, path, init = {}) =>
   fetch('https://api.stripe.com/v1/' + path, {
@@ -33,27 +48,33 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/webhook') return webhook(request, env);
-    return checkout(request, env);
+    const origin = request.headers.get('Origin') || '';
+    const cors = {
+      'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : SITE,
+      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Key',
+      'Vary': 'Origin',
+    };
+    const reply = (obj, status = 200) =>
+      new Response(JSON.stringify(obj), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+    if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
+    if (request.method !== 'POST') return reply({ error: 'Not found' }, 404);
+    if (!env.STRIPE_SECRET_KEY) return reply({ error: 'Store is not set up yet' }, 500);
+    let body;
+    try { body = await request.json(); } catch { return reply({ error: 'Bad request' }, 400); }
+    const path = url.pathname.replace(/\/+$/, '');
+    if (path === '/status') return orderStatus(body, env, reply);
+    if (path === '/admin/orders' || path === '/admin/order') {
+      if (!(await isAdmin(request.headers.get('X-Admin-Key'))))
+        return reply({ error: 'Your admin key did not work. Log out and back in on the admin page.' }, 401);
+      return path === '/admin/orders' ? adminOrders(body, env, reply) : adminUpdate(body, env, reply);
+    }
+    return checkout(body, env, reply);
   },
 };
 
 // ---------------- checkout ----------------
-async function checkout(request, env) {
-  const origin = request.headers.get('Origin') || '';
-  const cors = {
-    'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : SITE,
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
-  };
-  const reply = (obj, status = 200) =>
-    new Response(JSON.stringify(obj), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
-
-  if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
-  if (request.method !== 'POST') return reply({ error: 'Not found' }, 404);
-  if (!env.STRIPE_SECRET_KEY) return reply({ error: 'Store is not set up yet' }, 500);
-
-  let body;
-  try { body = await request.json(); } catch { return reply({ error: 'Bad request' }, 400); }
+async function checkout(body, env, reply) {
   const items = Array.isArray(body.items) ? body.items.slice(0, 50) : [];
   if (!items.length) return reply({ error: 'Your cart is empty' }, 400);
 
@@ -92,8 +113,8 @@ async function checkout(request, env) {
   // Shipped physical goods: Stripe's Managed Payments (digital products only) must be off.
   params.append('managed_payments[enabled]', 'false');
   params.append('integration_identifier', 'spurlock-shop-k3v9q2xz');
-  params.append('success_url', `${SITE}/thanks.html`);
-  params.append('cancel_url', `${SITE}/shop.html`);
+  params.append('success_url', `${SITE}/thanks.html?order={CHECKOUT_SESSION_ID}`);
+  params.append('cancel_url', `${SITE}/shop/`);
   (ship.countries || ['US']).forEach((c, i) => params.append(`shipping_address_collection[allowed_countries][${i}]`, c));
   params.append('shipping_options[0][shipping_rate_data][type]', 'fixed_amount');
   params.append('shipping_options[0][shipping_rate_data][display_name]', freeShip ? 'Free shipping' : 'Standard shipping');
@@ -104,11 +125,104 @@ async function checkout(request, env) {
   const text = summary.join('\n');
   params.append('metadata[order]', text.slice(0, 500));
   params.append('payment_intent_data[description]', text.slice(0, 1000));
-  params.append('custom_text[submit][message]', 'Everything is made to order. We will email you when your order ships.');
+  params.append('metadata[status]', 'Order received');
+  params.append('custom_text[submit][message]', 'Everything is made to order. Check on your order anytime at spurlockcattle.com/order-status with your email and ZIP code.');
 
   const { ok, data } = await stripe(env, 'checkout/sessions', { method: 'POST', body: params });
   if (!ok) return reply({ error: (data.error && data.error.message) || 'Stripe error' }, 502);
   return reply({ url: data.url });
+}
+
+// ---------------- order status (customers) ----------------
+const zip5 = z => String(z || '').replace(/[^0-9]/g, '').slice(0, 5);
+const shipTo = s => (s.collected_information && s.collected_information.shipping_details) || s.shipping_details || {};
+const paid = s => s.payment_status === 'paid' || s.payment_status === 'no_payment_required';
+const itemsOf = (s, withFulfill) => String((s.metadata && s.metadata.order) || '').split('\n').filter(Boolean)
+  .map(l => { const [name, color, size, fulfill] = l.split(' | '); return withFulfill ? { name, color, size, fulfill } : { name, color, size }; });
+const tracking = m => {
+  const t = (m && m.tracking) || '', c = (m && m.carrier) || '';
+  return { carrier: c, tracking: t, trackUrl: t && CARRIERS[c] ? CARRIERS[c](t) : '' };
+};
+
+async function orderStatus(body, env, reply) {
+  const email = String(body.email || '').trim(), zip = zip5(body.zip);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || zip.length !== 5) return reply({ error: 'Enter the email you ordered with and your 5-digit ZIP code.' }, 400);
+  const found = new Map();
+  for (const e of [...new Set([email, email.toLowerCase()])]) {
+    const r = await stripe(env, `checkout/sessions?status=complete&limit=30&customer_details[email]=${encodeURIComponent(e)}`);
+    if (!r.ok) return reply({ error: 'Order lookup is not working right now. Please email us.' }, 502);
+    r.data.data.forEach(s => found.set(s.id, s));
+  }
+  const orders = [...found.values()]
+    .filter(s => paid(s) && zip5((shipTo(s).address || {}).postal_code) === zip)
+    .sort((a, b) => b.created - a.created).slice(0, 10)
+    .map(s => ({ no: orderNo(s.id), date: s.created, total: s.amount_total, items: itemsOf(s, false),
+      status: STATUSES.includes(s.metadata && s.metadata.status) ? s.metadata.status : 'Order received', ...tracking(s.metadata) }));
+  return reply({ orders });
+}
+
+// ---------------- orders tab (admin) ----------------
+async function isAdmin(key) {
+  if (!key || key.length > 300) return false;
+  const r = await fetch(`https://api.github.com/repos/${REPO}`, {
+    headers: { Authorization: `Bearer ${key}`, Accept: 'application/vnd.github+json', 'User-Agent': 'scc-checkout' },
+  }).catch(() => null);
+  if (!r || !r.ok) return false;
+  const j = await r.json().catch(() => ({}));
+  return !!(j.permissions && j.permissions.push);
+}
+
+async function adminOrders(body, env, reply) {
+  const after = /^cs_[A-Za-z0-9_]+$/.test(body.after || '') ? `&starting_after=${body.after}` : '';
+  const r = await stripe(env, `checkout/sessions?status=complete&limit=50${after}`);
+  if (!r.ok) return reply({ error: (r.data.error && r.data.error.message) || 'Stripe error' }, 502);
+  const orders = r.data.data.filter(paid).map(s => {
+    const sd = shipTo(s), a = sd.address || {}, cd = s.customer_details || {};
+    return { id: s.id, no: orderNo(s.id), date: s.created, total: s.amount_total, name: sd.name || cd.name || '', email: cd.email || '',
+      place: [a.city, a.state].filter(Boolean).join(', '), items: itemsOf(s, true),
+      status: STATUSES.includes(s.metadata && s.metadata.status) ? s.metadata.status : 'Order received', ...tracking(s.metadata) };
+  });
+  const last = r.data.data[r.data.data.length - 1];
+  return reply({ orders, more: !!r.data.has_more, after: last ? last.id : '' });
+}
+
+async function adminUpdate(body, env, reply) {
+  const id = String(body.id || ''), status = String(body.status || ''), carrier = String(body.carrier || ''), num = String(body.tracking || '').replace(/\s+/g, '').slice(0, 60);
+  if (!/^cs_[A-Za-z0-9_]+$/.test(id) || !STATUSES.includes(status)) return reply({ error: 'Bad request' }, 400);
+  if (carrier && !CARRIERS[carrier] && carrier !== 'Other') return reply({ error: 'Pick USPS, UPS, FedEx or Other' }, 400);
+  const params = new URLSearchParams();
+  params.append('metadata[status]', status);
+  params.append('metadata[carrier]', carrier);
+  params.append('metadata[tracking]', num);
+  if (status === 'Shipped') params.append('metadata[shipped_at]', String(Math.floor(Date.now() / 1000)));
+  const r = await stripe(env, `checkout/sessions/${id}`, { method: 'POST', body: params });
+  if (!r.ok) return reply({ error: (r.data.error && r.data.error.message) || 'Stripe error' }, 502);
+  const s = r.data;
+  let emailed = false, emailNote = '';
+  if (body.notify && status === 'Shipped') {
+    const to = s.customer_details && s.customer_details.email;
+    if (!env.RESEND_API_KEY || !env.FROM_EMAIL) emailNote = 'Shipping emails are not set up yet, so the customer was not emailed.';
+    else if (!to) emailNote = 'This order has no email address.';
+    else {
+      const t = tracking(s.metadata);
+      const lines = [
+        `Hi ${(shipTo(s).name || '').split(' ')[0] || 'there'},`, '',
+        `Your Spurlock Cattle Co. order ${orderNo(s.id)} has shipped.`,
+        t.tracking ? `${t.carrier} tracking: ${t.tracking}` : '', t.trackUrl ? `Track it: ${t.trackUrl}` : '', '',
+        `Check on your order anytime: ${SITE}/order-status/`, '',
+        'Thank you for supporting our family farm!', 'Spurlock Cattle Co.',
+      ].filter((l, i, a) => l || a[i - 1]);
+      const m = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: env.FROM_EMAIL, to: [to], reply_to: env.NOTIFY_EMAIL || undefined,
+          subject: `Your Spurlock Cattle Co. order ${orderNo(s.id)} has shipped`, text: lines.join('\n') }),
+      }).catch(() => null);
+      emailed = !!(m && m.ok);
+      if (!emailed) emailNote = 'Saved, but the shipping email did not send.';
+    }
+  }
+  return reply({ ok: true, status, ...tracking(s.metadata), emailed, emailNote });
 }
 
 // ---------------- webhook ----------------
@@ -137,7 +251,7 @@ async function webhook(request, env) {
     const a = sd.address || {};
     const cd = s.customer_details || {};
     const lines = [
-      `New Spurlock Cattle Co. order: $${(s.amount_total / 100).toFixed(2)}`, '',
+      `New Spurlock Cattle Co. order ${orderNo(s.id)}: $${(s.amount_total / 100).toFixed(2)}`, '',
       ...rows, '',
       'Ship to:', sd.name || cd.name || '',
       [a.line1, a.line2].filter(Boolean).join(', '),

@@ -64,6 +64,13 @@ code{background:#efe6d3;padding:1px 6px;border-radius:4px}
 .modal .ctl{justify-content:flex-end;margin-top:16px}
 .muted{color:var(--soft)}
 main.wide{max-width:1240px}
+.olist{display:grid;gap:12px}
+.ohead{display:flex;gap:10px;justify-content:space-between;align-items:start;flex-wrap:wrap}
+.opill{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;border:1.5px solid var(--black);white-space:nowrap}
+.opill.s0{background:#fff3c4}.opill.s1{background:#ffe0ec}.opill.s2{background:#dcebf7}.opill.s3{background:#e3f0da}.opill.s4{background:#eee;color:var(--soft)}
+.oitems{margin:8px 0;padding-left:20px}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.ogrid label{display:grid;gap:4px;font-weight:700}
 .pbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .pbar input[type=search]{flex:1 1 200px;width:auto;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;min-height:44px;background:#fff}
 .chipb{min-height:38px;padding:0 14px;border-radius:99px;border:2px solid var(--black);background:transparent;font-weight:700;cursor:pointer;font-size:14px}
@@ -221,7 +228,7 @@ const SCHEMA = {
     {title: 'Shipping', base: 'shipping', fields: [{k: 'flatRate', t: 'number', label: 'Flat shipping rate ($)'}, {k: 'freeOver', t: 'number', label: 'Free shipping when the order is at least ($)', hint: 'Set to 0 to never give free shipping.'}]},
     {title: 'Checkout', fields: [T('checkoutUrl', 'Checkout helper address', 'Your Cloudflare Worker address, ending in .workers.dev. Leave empty and the Check out button tells shoppers to message you instead.')]}]},
 };
-const TABS = [['cattle', 'Cattle for sale'], ['products', 'Store products'], ['farm', 'Farm page'], ['shipping', 'Shipping & checkout'], ['help', 'Help']];
+const TABS = [['cattle', 'Cattle for sale'], ['products', 'Store products'], ['orders', 'Orders'], ['farm', 'Farm page'], ['shipping', 'Shipping & checkout'], ['help', 'Help']];
 
 // ---------- store products sheet (one row per product, opens to sizes, colors and stock) ----------
 const PLUS = /^[2-6]XL$/i;
@@ -363,6 +370,7 @@ function render() {
   let body = '';
   if (tab === 'help') body = HELP;
   else if (tab === 'products') body = productsSheet();
+  else if (tab === 'orders') body = ordersView();
   else { const s = SCHEMA[tab];
     body = s.sections.map(sec => `<section class="sec">${sec.title ? `<h2>${E(sec.title)}</h2>` : ''}${sec.fields.map(d => field(d, (sec.base ? sec.base + '.' : '') + d.k, s.file)).join('')}</section>`).join('') }
   const cats = [...new Set((files.products.data?.products || []).map(p => p.category))];
@@ -399,6 +407,7 @@ const HELP = `<section class="sec"><h2>How this works</h2>
  <p><strong>Cattle for sale:</strong> add an animal, upload a photo, and set the status. Mark it <em>Sold</em> to show a pink Sold tag, or tick <em>Hide</em> to take it off the site.</p>
  <p><strong>Store products:</strong> every product is one row. Change the name, type, price and who makes it right in the row. Tap ▸ to open sizes, colors, photos and stock. <em>Copy</em> makes a new product with the same sizes, prices and colors. Untick <em>On site</em> to take something off without deleting it.</p>
  <p><strong>Stock:</strong> In-house shirts get a box for every color and size. Type how many you have. <strong>0</strong> shows Sold out for that color and size on the site; an empty box means you're not counting it and it's always for sale. Counts don't go down on their own when something sells yet, so lower them after you fill orders.</p>
+ <p><strong>Orders:</strong> every paid order shows here. Pick its status (Order received, Being made, Shipped, Delivered or Canceled), add the carrier and tracking number when it ships, and tap <em>Save</em>. Customers check it at spurlockcattle.com/order-status with their email and ZIP code.</p>
  <p><strong>Who makes it:</strong> every order shows <em>Ninja POD</em> or <em>In-house</em> for each item so you know who fills it.</p>
  <p><strong>Links in text:</strong> type <code>[Facebook](https://facebook.com/SpurlockCattleCo)</code> to make the word Facebook a link.</p>
  <p><strong>Made a mistake after saving?</strong> Every save is kept in GitHub's history, so ask Claude to roll it back.</p></section>`;
@@ -488,6 +497,79 @@ function validateProducts() {
   }
   return '';
 }
+// ---------- orders tab ----------
+const STAT = ['Order received', 'Being made', 'Shipped', 'Delivered', 'Canceled'];
+const OLDMSG = 'Orders can’t load yet. The checkout helper in Cloudflare needs the update from Claude. Once it is pasted in and deployed, tap Reload.';
+const ord = {list: null, err: '', loading: false, filter: 'open', more: false, after: '', note: {}, draft: {}};
+const oapi = () => ((files.products.data && files.products.data.checkoutUrl) || '').replace(/\/$/, '');
+async function ocall(path, body) {
+  const r = await fetch(oapi() + path, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Admin-Key': token}, body: JSON.stringify(body || {})});
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) throw new Error('Your admin key was not accepted for orders. Log out, log back in, then tap Reload.');
+  if (!r.ok || (!Array.isArray(j.orders) && !j.ok)) throw new Error(j.error && !/cart/i.test(j.error) ? j.error : 'OLD');
+  return j;
+}
+const omsg = err => err.message === 'OLD' || err instanceof TypeError ? OLDMSG : err.message;
+async function loadOrders(more) {
+  if (!oapi()) { ord.err = 'Add the checkout helper address on the Shipping & checkout tab first.'; return tab === 'orders' && rerender() }
+  ord.loading = true; ord.err = ''; if (!more) { ord.list = null; ord.after = '' }
+  if (tab === 'orders') rerender();
+  try { const j = await ocall('/admin/orders', more ? {after: ord.after} : {});
+    ord.list = (more ? ord.list || [] : []).concat(j.orders); ord.more = !!j.more; ord.after = j.after || '' }
+  catch (err) { ord.err = omsg(err) }
+  ord.loading = false; if (tab === 'orders') rerender();
+}
+const oval = (o, k) => { const d = ord.draft[o.id]; return d && k in d ? d[k] : (k === 'notify' ? false : o[k] || '') };
+function orderCard(o) {
+  const n = ord.note[o.id], st = oval(o, 'status'), ca = oval(o, 'carrier');
+  const day = new Date(o.date * 1000).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'});
+  return `<div class="row ocard" data-oid="${E(o.id)}">
+   <div class="ohead"><div><strong>${E(o.no)}</strong> · ${E(day)} · $${(o.total / 100).toFixed(2)}<div class="muted">${E(o.name)}${o.place ? ' · ' + E(o.place) : ''}${o.email ? ' · ' + E(o.email) : ''}</div></div><span class="opill s${STAT.indexOf(o.status)}">${E(o.status)}</span></div>
+   <ul class="oitems">${(o.items || []).map(i => `<li>${E(i.name)}${i.color ? ' · ' + E(i.color) : ''}${i.size ? ' · ' + E(i.size) : ''}${i.fulfill ? ` <span class="muted">(${E(i.fulfill)})</span>` : ''}</li>`).join('')}</ul>
+   <div class="ogrid">
+    <label>Status<select data-of="status">${STAT.map(s => `<option${s === st ? ' selected' : ''}>${s}</option>`).join('')}</select></label>
+    <label>Carrier<select data-of="carrier"><option value="">None</option>${['USPS', 'UPS', 'FedEx', 'Other'].map(c => `<option${c === ca ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
+    <label>Tracking number<input type="text" data-of="tracking" value="${E(oval(o, 'tracking'))}" autocomplete="off" spellcheck="false"></label>
+   </div>
+   <div class="ctl" style="align-items:center"><label class="chk" style="font-weight:600"><input type="checkbox" data-of="notify"${oval(o, 'notify') ? ' checked' : ''}>Email the customer when I mark it Shipped</label><span style="flex:1"></span><button class="btn dark" data-osave="${E(o.id)}">Save</button></div>
+   ${n ? `<div class="msg ${n.ok ? 'ok' : 'err'}" style="margin:10px 0 0">${E(n.text)}</div>` : ''}
+  </div>`;
+}
+function ordersView() {
+  const L = ord.list || [], open = o => o.status !== 'Delivered' && o.status !== 'Canceled';
+  const shown = ord.filter === 'open' ? L.filter(open) : L;
+  const bar = `<div class="pbar"><button class="chipb" data-ofilter="open" aria-pressed="${ord.filter === 'open'}">Open (${L.filter(open).length})</button><button class="chipb" data-ofilter="all" aria-pressed="${ord.filter === 'all'}">All (${L.length})</button><span style="flex:1"></span><button class="btn sm" id="oreload"${ord.loading ? ' disabled' : ''}>Reload</button></div>`;
+  let b;
+  if (ord.err) b = `<div class="msg err">${E(ord.err)}</div>`;
+  else if (!ord.list) b = '<p class="muted">Loading orders…</p>';
+  else if (!shown.length) b = `<p class="muted">${L.length ? 'No open orders. Tap All to see the rest.' : 'No orders yet.'}</p>`;
+  else b = `<div class="olist">${shown.map(orderCard).join('')}</div>`;
+  const more = ord.list && ord.more && !ord.err ? `<div class="ctl" style="justify-content:center"><button class="btn" id="omore"${ord.loading ? ' disabled' : ''}>Load older orders</button></div>` : '';
+  return `<section class="sec"><h2>Orders</h2><p class="hint" style="margin:-4px 0 12px">Set an order's status and tracking, then tap Save. Customers see it at spurlockcattle.com/order-status with their email and ZIP code.</p>${bar}${b}${more}</section>`;
+}
+function odraft(t) { const c = t.closest('[data-oid]'); if (!c || !t.dataset.of) return; const id = c.dataset.oid;
+  (ord.draft[id] = ord.draft[id] || {})[t.dataset.of] = t.type === 'checkbox' ? t.checked : t.value }
+app.addEventListener('input', e => { if (tab === 'orders') odraft(e.target) });
+app.addEventListener('change', e => { if (tab === 'orders') odraft(e.target) });
+app.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t || tab !== 'orders') return;
+  if (t.dataset.tab === 'orders') { if (!ord.list && !ord.loading) loadOrders(false); return }
+  if (t.dataset.ofilter) { ord.filter = t.dataset.ofilter; return rerender() }
+  if (t.id === 'oreload') return loadOrders(false);
+  if (t.id === 'omore') return loadOrders(true);
+  if (!t.dataset.osave) return;
+  const o = (ord.list || []).find(x => x.id === t.dataset.osave); if (!o) return;
+  const body = {id: o.id, status: oval(o, 'status'), carrier: oval(o, 'carrier'), tracking: String(oval(o, 'tracking')).trim(), notify: !!oval(o, 'notify')};
+  if (body.tracking && !body.carrier) { ord.note[o.id] = {ok: false, text: 'Pick the carrier for that tracking number.'}; return rerender() }
+  t.disabled = true; t.textContent = 'Saving…';
+  try {
+    const j = await ocall('/admin/order', body);
+    Object.assign(o, {status: j.status, carrier: j.carrier, tracking: j.tracking, trackUrl: j.trackUrl}); delete ord.draft[o.id];
+    ord.note[o.id] = {ok: true, text: 'Saved. ' + (j.emailed ? 'The customer was emailed.' : j.emailNote || '')};
+  } catch (err) { ord.note[o.id] = {ok: false, text: 'Could not save. ' + omsg(err)} }
+  rerender();
+});
+
 async function save(btn) {
   btn.disabled = true; btn.textContent = 'Saving…';
   try {
