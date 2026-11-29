@@ -31,6 +31,7 @@ const CARRIERS = {
   UPS: n => `https://www.ups.com/track?tracknum=${encodeURIComponent(n)}`,
   FedEx: n => `https://www.fedex.com/fedextrack/?trknbr=${encodeURIComponent(n)}`,
 };
+const TAX_CODE = 'txcd_30011000'; // Stripe tax code for clothing; a product can set its own taxCode
 const orderNo = id => 'SCC-' + String(id).slice(-6).toUpperCase();
 
 const stripe = (env, path, init = {}) =>
@@ -82,6 +83,9 @@ async function checkout(body, env, reply) {
   try { catalog = await fetch(`${SITE}/products.json`, { cf: { cacheTtl: 60 } }).then(r => r.json()); }
   catch { return reply({ error: 'Could not load the product list' }, 502); }
 
+  // Sales tax: on when "Charge sales tax at checkout" is checked in the admin (Shipping & checkout).
+  // Stripe Tax adds it on top of the price, only for states registered in Stripe > Tax > Registrations.
+  const autoTax = !!(catalog.shipping && catalog.shipping.autoTax);
   const params = new URLSearchParams();
   let subtotal = 0;
   const summary = [];
@@ -102,6 +106,10 @@ async function checkout(body, env, reply) {
     params.append(`${k}[price_data][product_data][name]`, `${p.name} - ${color.name} / ${size.name}`);
     params.append(`${k}[price_data][product_data][description]`, `Fulfill: ${p.fulfill}`);
     params.append(`${k}[price_data][product_data][images][0]`, `${SITE}/${color.img}`);
+    if (autoTax) {
+      params.append(`${k}[price_data][tax_behavior]`, 'exclusive');
+      params.append(`${k}[price_data][product_data][tax_code]`, p.taxCode || TAX_CODE);
+    }
     summary.push(`${qty}x ${p.name} | ${color.name} | ${size.name} | ${p.fulfill}`);
   }
 
@@ -120,6 +128,11 @@ async function checkout(body, env, reply) {
   params.append('shipping_options[0][shipping_rate_data][display_name]', freeShip ? 'Free shipping' : 'Standard shipping');
   params.append('shipping_options[0][shipping_rate_data][fixed_amount][amount]', shipCents);
   params.append('shipping_options[0][shipping_rate_data][fixed_amount][currency]', 'usd');
+  if (autoTax) {
+    params.append('shipping_options[0][shipping_rate_data][tax_behavior]', 'exclusive');
+    params.append('shipping_options[0][shipping_rate_data][tax_code]', 'txcd_92010001'); // shipping
+    params.append('automatic_tax[enabled]', 'true');
+  }
   params.append('phone_number_collection[enabled]', 'true');
   params.append('billing_address_collection', 'auto');
   const text = summary.join('\n');
