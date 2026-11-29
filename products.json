@@ -235,6 +235,43 @@
       "8\""
      ]
     ]
+   },
+   "stock": {
+    "Black|S": 1,
+    "Black|M": 1,
+    "Black|L": 1,
+    "Black|XL": 1,
+    "Black|2XL": 1,
+    "Black|3XL": 1,
+    "Chambray|S": 1,
+    "Chambray|M": 1,
+    "Chambray|L": 1,
+    "Chambray|XL": 1,
+    "Chambray|2XL": 1,
+    "Chambray|3XL": 1,
+    "Chambray|4XL": 0,
+    "Neon Pink|S": 1,
+    "Neon Pink|M": 1,
+    "Neon Pink|L": 1,
+    "Neon Pink|XL": 1,
+    "Neon Pink|2XL": 1,
+    "Neon Pink|3XL": 1,
+    "Neon Pink|4XL": 0,
+    "Pepper|S": 1,
+    "Pepper|M": 1,
+    "Pepper|L": 1,
+    "Pepper|XL": 1,
+    "Pepper|2XL": 1,
+    "Pepper|3XL": 1,
+    "Pepper|4XL": 0,
+    "White|S": 1,
+    "White|M": 1,
+    "White|L": 1,
+    "White|XL": 1,
+    "White|2XL": 1,
+    "White|3XL": 1,
+    "White|4XL": 0,
+    "Black|4XL": 0
    }
   },
   {
