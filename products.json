@@ -571,7 +571,8 @@
       "8.25\""
      ]
     ]
-   }
+   },
+   "hidden": true
   },
   {
    "id": "scc-little-feed-crew-youth",
@@ -627,7 +628,8 @@
      "price": 19.99
     }
    ],
-   "details": ""
+   "details": "",
+   "hidden": true
   },
   {
    "id": "ice-cream-baby-onesie",
@@ -721,7 +723,8 @@
       "3 1/2\""
      ]
     ]
-   }
+   },
+   "hidden": true
   },
   {
    "id": "scc-little-feed-crew-baby-onesie",
@@ -815,7 +818,8 @@
       "3 1/2\""
      ]
     ]
-   }
+   },
+   "hidden": true
   },
   {
    "id": "hat",
@@ -851,7 +855,8 @@
      "price": 27.99
     }
    ],
-   "details": "Richardson 112FP trucker cap: 60/40 cotton-poly twill front, polyester mesh back, structured five-panel mid-pro shape, pre-curved bill, adjustable snapback."
+   "details": "Richardson 112FP trucker cap: 60/40 cotton-poly twill front, polyester mesh back, structured five-panel mid-pro shape, pre-curved bill, adjustable snapback.",
+   "hidden": true
   },
   {
    "id": "travel-cooler",
@@ -875,7 +880,8 @@
      "price": 34.99
     }
    ],
-   "details": "CornerStone CSB505 18-can cooler: 600D polyester canvas, heat-sealed water-resistant lining, front zip pocket, lid mesh pocket, side mesh pocket, removable shoulder strap. About 8.5\" tall x 10.5\" long x 8\" deep."
+   "details": "CornerStone CSB505 18-can cooler: 600D polyester canvas, heat-sealed water-resistant lining, front zip pocket, lid mesh pocket, side mesh pocket, removable shoulder strap. About 8.5\" tall x 10.5\" long x 8\" deep.",
+   "hidden": true
   }
  ]
 }
