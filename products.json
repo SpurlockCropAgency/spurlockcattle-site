@@ -681,7 +681,8 @@
     },
     {
      "name": "Turquoise",
-     "img": "images/products/ice-cream-baby-onesie--turquoise.jpg"
+     "img": "images/products/ice-cream-baby-onesie--turquoise.jpg",
+     "hidden": true
     },
     {
      "name": "Black",
@@ -689,7 +690,8 @@
     },
     {
      "name": "White",
-     "img": "images/products/ice-cream-baby-onesie--white.jpg"
+     "img": "images/products/ice-cream-baby-onesie--white.jpg",
+     "hidden": true
     }
    ],
    "sizes": [
