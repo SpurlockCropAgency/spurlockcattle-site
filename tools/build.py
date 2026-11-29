@@ -274,6 +274,13 @@ def build_product(p):
     size_btns = ''.join(f'<button class="opt" data-size="{e(s["name"])}" aria-pressed="false">{e(s["name"])}</button>' for s in p['sizes'])
     thumbs = ''.join(f'<button data-color="{e(c["name"])}" aria-label="{e(c["name"])}" aria-pressed="{str(i == 0).lower()}"><img src="{img(c["img"])}" alt="" loading="lazy"></button>' for i, c in enumerate(p['colors'])) if len(p['colors']) > 1 else ''
     prices = ''.join(f'<tr><td>{e(s["name"])}</td><td>{money(s["price"])}</td></tr>' for s in p['sizes'])
+    ch = p.get('sizeChart') or {}
+    chart = ''
+    if ch.get('rows'):
+        chart = ('<details id="sizechart"><summary>Size chart</summary><div style="overflow-x:auto"><table class="size-table"><tr>'
+                 + ''.join(f'<th>{e(h)}</th>' for h in ch.get('headers', [])) + '</tr>'
+                 + ''.join('<tr>' + ''.join(f'<td>{e(v)}</td>' for v in r) + '</tr>' for r in ch['rows'])
+                 + '</table></div><p style="font-size:14px;color:var(--muted);margin-top:8px">Measurements are in inches.</p></details>')
     ship_txt = f"{money(SHIP.get('flatRate', 0))} flat-rate shipping in the U.S." + (f" Free shipping on orders of {money(SHIP['freeOver'])} or more." if SHIP.get('freeOver') else '')
     pol = C.get('policies', {})
     details = p.get('details') or 'Made to order in the USA for Spurlock Cattle Co.'
@@ -287,13 +294,14 @@ def build_product(p):
    <div class="price" id="price">{price_range(p)}</div>
    <p style="color:var(--muted)">{rich(p.get('blurb'))}</p>
    <div class="opt-label">Color: <span id="colorName">{e(p['colors'][0]['name'])}</span></div><div class="opts">{colors_btns}</div>
-   <div class="opt-label">Size</div><div class="opts">{size_btns}</div>
+   <div class="opt-label">Size{' <a href="#sizechart" class="sclink" style="font-weight:600;font-size:15px;margin-left:8px">Size chart</a>' if chart else ''}</div><div class="opts">{size_btns}</div>
    <div class="opt-label">Quantity</div><div class="qty"><button id="qMinus" aria-label="Less">−</button><output id="qtyOut">1</output><button id="qPlus" aria-label="More">+</button></div>
    <div class="addrow"><button class="btn primary" id="addBtn" disabled>Choose a size</button></div>
    <div class="info">
     <details open><summary>Shipping &amp; delivery</summary><p>{e(ship_txt)} {rich(pol.get('shipping', ''))}</p></details>
     <details><summary>Returns &amp; exchanges</summary><p>{rich(pol.get('returns', ''))} <a href="/policies/">Full policy</a></p></details>
     <details><summary>Product details</summary><p>{rich(details)}</p></details>
+    {chart}
     <details><summary>Prices by size</summary><table class="size-table"><tr><th>Size</th><th>Price</th></tr>{prices}</table></details>
    </div>
   </div>

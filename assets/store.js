@@ -129,6 +129,7 @@
     try { window.gtag && gtag('event', 'view_item', {currency: 'USD', items: [{item_id: p.id, item_name: p.name}]}) } catch (e) {}
   }
 
+  document.addEventListener('click', e => { const a = e.target.closest('.sclink'); const d = document.getElementById('sizechart'); if (!a || !d) return; e.preventDefault(); d.open = true; d.scrollIntoView({behavior: 'smooth', block: 'start'}) });
   render();
   fetch('/products.json', {cache: 'no-cache'}).then(r => r.json()).then(d => { DATA = d; render(); initBuy() }).catch(() => {});
 }

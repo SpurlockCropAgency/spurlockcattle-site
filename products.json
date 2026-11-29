@@ -71,7 +71,59 @@
      "price": 27.99
     }
    ],
-   "details": "Comfort Colors 1717 garment-dyed heavyweight tee: 6.1 oz, 100% ring-spun cotton, relaxed unisex fit. Made to order in the USA."
+   "details": "Comfort Colors 1717 garment-dyed heavyweight tee: 6.1 oz, 100% ring-spun cotton, relaxed unisex fit. Made to order in the USA.",
+   "sizeChart": {
+    "headers": [
+     "Size",
+     "Body length",
+     "Body width",
+     "Sleeve length"
+    ],
+    "rows": [
+     [
+      "S",
+      "23 3/5\"",
+      "17.5\"",
+      "8\""
+     ],
+     [
+      "M",
+      "28\"",
+      "19.5\"",
+      "8.25\""
+     ],
+     [
+      "L",
+      "29 2/5\"",
+      "21.25\"",
+      "9\""
+     ],
+     [
+      "XL",
+      "30 3/4\"",
+      "23\"",
+      "9.5\""
+     ],
+     [
+      "2XL",
+      "31 3/5\"",
+      "25\"",
+      "9.75\""
+     ],
+     [
+      "3XL",
+      "32 1/2\"",
+      "27\"",
+      "9.75\""
+     ],
+     [
+      "4XL",
+      "33 1/2\"",
+      "29 3/4\"",
+      "8\""
+     ]
+    ]
+   }
   },
   {
    "id": "ice-cream-drip-tee",
@@ -131,7 +183,59 @@
      "price": 27.99
     }
    ],
-   "details": "Comfort Colors 1717 garment-dyed heavyweight tee: 6.1 oz, 100% ring-spun cotton, relaxed unisex fit. Made to order in the USA."
+   "details": "Comfort Colors 1717 garment-dyed heavyweight tee: 6.1 oz, 100% ring-spun cotton, relaxed unisex fit. Made to order in the USA.",
+   "sizeChart": {
+    "headers": [
+     "Size",
+     "Body length",
+     "Body width",
+     "Sleeve length"
+    ],
+    "rows": [
+     [
+      "S",
+      "23 3/5\"",
+      "17.5\"",
+      "8\""
+     ],
+     [
+      "M",
+      "28\"",
+      "19.5\"",
+      "8.25\""
+     ],
+     [
+      "L",
+      "29 2/5\"",
+      "21.25\"",
+      "9\""
+     ],
+     [
+      "XL",
+      "30 3/4\"",
+      "23\"",
+      "9.5\""
+     ],
+     [
+      "2XL",
+      "31 3/5\"",
+      "25\"",
+      "9.75\""
+     ],
+     [
+      "3XL",
+      "32 1/2\"",
+      "27\"",
+      "9.75\""
+     ],
+     [
+      "4XL",
+      "33 1/2\"",
+      "29 3/4\"",
+      "8\""
+     ]
+    ]
+   }
   },
   {
    "id": "scc-homegrown-ohio",
@@ -231,7 +335,59 @@
      "price": 28.99
     }
    ],
-   "details": ""
+   "details": "Comfort Colors 1717 garment-dyed heavyweight tee: 6.1 oz, 100% ring-spun cotton, relaxed unisex fit. Made to order in the USA.",
+   "sizeChart": {
+    "headers": [
+     "Size",
+     "Body length",
+     "Body width",
+     "Sleeve length"
+    ],
+    "rows": [
+     [
+      "S",
+      "23 3/5\"",
+      "17.5\"",
+      "8\""
+     ],
+     [
+      "M",
+      "28\"",
+      "19.5\"",
+      "8.25\""
+     ],
+     [
+      "L",
+      "29 2/5\"",
+      "21.25\"",
+      "9\""
+     ],
+     [
+      "XL",
+      "30 3/4\"",
+      "23\"",
+      "9.5\""
+     ],
+     [
+      "2XL",
+      "31 3/5\"",
+      "25\"",
+      "9.75\""
+     ],
+     [
+      "3XL",
+      "32 1/2\"",
+      "27\"",
+      "9.75\""
+     ],
+     [
+      "4XL",
+      "33 1/2\"",
+      "29 3/4\"",
+      "8\""
+     ]
+    ]
+   }
   },
   {
    "id": "youth-spurlock-cattle-co-ice-cream-drip-tee",
@@ -283,7 +439,47 @@
      "price": 19.99
     }
    ],
-   "details": ""
+   "details": "Port & Company PC380Y youth performance tee: 3.8 oz, 100% polyester, standard unisex fit, UPF 50 sun protection, removable tag.",
+   "sizeChart": {
+    "headers": [
+     "Size",
+     "Chest",
+     "Body length",
+     "Sleeve length"
+    ],
+    "rows": [
+     [
+      "YXS",
+      "15\"",
+      "20\"",
+      "12 1/2\""
+     ],
+     [
+      "YS",
+      "16\"",
+      "21 1/2\"",
+      "13 1/2\""
+     ],
+     [
+      "YM",
+      "17\"",
+      "23\"",
+      "14 1/2\""
+     ],
+     [
+      "YL",
+      "18\"",
+      "25\"",
+      "15 1/2\""
+     ],
+     [
+      "YXL",
+      "19\"",
+      "27\"",
+      "16 1/2\""
+     ]
+    ]
+   }
   },
   {
    "id": "blue-scc-shirt",
@@ -335,7 +531,47 @@
      "price": 19.99
     }
    ],
-   "details": ""
+   "details": "Gildan G200B youth Ultra Cotton tee: 6 oz, 100% preshrunk cotton (some colors are cotton/poly blends), made with USA-grown cotton.",
+   "sizeChart": {
+    "headers": [
+     "Size",
+     "Body length",
+     "Body width",
+     "Sleeve length"
+    ],
+    "rows": [
+     [
+      "YXS",
+      "19.5\"",
+      "15.5\"",
+      "7.25\""
+     ],
+     [
+      "YS",
+      "21.5\"",
+      "17\"",
+      "7.5\""
+     ],
+     [
+      "YM",
+      "23\"",
+      "18\"",
+      "7.75\""
+     ],
+     [
+      "YL",
+      "25\"",
+      "19\"",
+      "8\""
+     ],
+     [
+      "YXL",
+      "26.5\"",
+      "20\"",
+      "8.25\""
+     ]
+    ]
+   }
   },
   {
    "id": "scc-little-feed-crew-youth",
@@ -439,7 +675,53 @@
      "price": 15.99
     }
    ],
-   "details": ""
+   "details": "Rabbit Skins 4400 infant baby rib bodysuit: 5 oz, 100% combed ring-spun cotton (heather is 90/10 cotton/poly), reinforced 3-snap closure, flatlock seams. The tag may show a different name for the size.",
+   "sizeChart": {
+    "headers": [
+     "Size",
+     "Body length",
+     "Full body length",
+     "Body width",
+     "Sleeve length"
+    ],
+    "rows": [
+     [
+      "0-3 mo",
+      "17.5\"",
+      "11.5\"",
+      "7.25\"",
+      "2.5\""
+     ],
+     [
+      "3-6 mo",
+      "18.5\"",
+      "12.5\"",
+      "8.75\"",
+      "2.75\""
+     ],
+     [
+      "6-12 mo",
+      "19.5\"",
+      "13.5\"",
+      "9.75\"",
+      "3\""
+     ],
+     [
+      "12-18 mo",
+      "20.5\"",
+      "14.5\"",
+      "10.75\"",
+      "3.25\""
+     ],
+     [
+      "18-24 mo",
+      "14 3/4\"",
+      "",
+      "11 3/4\"",
+      "3 1/2\""
+     ]
+    ]
+   }
   },
   {
    "id": "scc-little-feed-crew-baby-onesie",
@@ -487,7 +769,53 @@
      "price": 15.99
     }
    ],
-   "details": "Rabbit Skins 4400 infant baby rib bodysuit. Made to order in the USA."
+   "details": "Rabbit Skins 4400 infant baby rib bodysuit. Made to order in the USA.",
+   "sizeChart": {
+    "headers": [
+     "Size",
+     "Body length",
+     "Full body length",
+     "Body width",
+     "Sleeve length"
+    ],
+    "rows": [
+     [
+      "0-3 mo",
+      "17.5\"",
+      "11.5\"",
+      "7.25\"",
+      "2.5\""
+     ],
+     [
+      "3-6 mo",
+      "18.5\"",
+      "12.5\"",
+      "8.75\"",
+      "2.75\""
+     ],
+     [
+      "6-12 mo",
+      "19.5\"",
+      "13.5\"",
+      "9.75\"",
+      "3\""
+     ],
+     [
+      "12-18 mo",
+      "20.5\"",
+      "14.5\"",
+      "10.75\"",
+      "3.25\""
+     ],
+     [
+      "18-24 mo",
+      "14 3/4\"",
+      "",
+      "11 3/4\"",
+      "3 1/2\""
+     ]
+    ]
+   }
   },
   {
    "id": "hat",
@@ -523,7 +851,7 @@
      "price": 27.99
     }
    ],
-   "details": ""
+   "details": "Richardson 112FP trucker cap: 60/40 cotton-poly twill front, polyester mesh back, structured five-panel mid-pro shape, pre-curved bill, adjustable snapback."
   },
   {
    "id": "travel-cooler",
@@ -547,7 +875,7 @@
      "price": 34.99
     }
    ],
-   "details": ""
+   "details": "CornerStone CSB505 18-can cooler: 600D polyester canvas, heat-sealed water-resistant lining, front zip pocket, lid mesh pocket, side mesh pocket, removable shoulder strap. About 8.5\" tall x 10.5\" long x 8\" deep."
   }
  ]
 }

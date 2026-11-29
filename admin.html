@@ -293,8 +293,20 @@ function productDetail(p, i) {
       <div class="mini"><table><tr><th>Photo</th><th>Color</th>${counting ? p.sizes.map(s => `<th>${E(s.name)}</th>`).join('') + '<th>Total</th>' : ''}<th></th></tr>${colorRows}</table></div>
       <div class="ctl"><button class="btn sm" data-add="${base}.colors" data-file="products">+ Add a color</button></div>
       ${counting ? '<div class="legend"><span><strong style="color:var(--red)">0</strong> = shows Sold out on the site</span><span><strong style="color:#9a6200">1–2</strong> = running low</span><span>Empty box = not counting it (always for sale)</span><span>Counts don\'t go down on their own yet. Lower them after you fill orders.</span></div>' : '<p class="hint" style="margin-top:8px">Ninja POD prints this when someone orders, so there\'s nothing to count. Switch "Who makes it" to In-house if you press it yourself.</p>'}</div>
+    ${sizeChartEditor(p, i)}
     <div class="ctl">${i > 0 ? `<button class="btn sm" data-move="products" data-i="${i}" data-d="-1" data-file="products">↑ Move up</button>` : ''}${i < PP().length - 1 ? `<button class="btn sm" data-move="products" data-i="${i}" data-d="1" data-file="products">↓ Move down</button>` : ''}<button class="btn sm del" data-del="products" data-i="${i}" data-file="products">Delete product</button></div>
   </div></td></tr>`;
+}
+function sizeChartEditor(p, i) {
+  const ch = p.sizeChart, base = `products.${i}.sizeChart`, others = PP().map((q, k) => [q, k]).filter(([q, k]) => k !== i && q.sizeChart && q.sizeChart.rows && q.sizeChart.rows.length);
+  const copyFrom = others.length ? `<label class="fillw"><span>Copy chart from</span><select id="cf-${i}" data-chartfrom="${i}" style="width:auto;min-height:36px;padding:4px 8px"><option value="">Pick a product</option>${others.map(([q, k]) => `<option value="${k}">${E(q.name)}</option>`).join('')}</select></label>` : '';
+  if (!ch || !ch.rows) return `<div><div class="pdh"><h3>Size chart</h3>${copyFrom}</div><p class="hint">No size chart yet. It shows as a "Size chart" link next to the sizes on the product page.</p><div class="ctl"><button class="btn sm" data-chartnew="${i}">+ Start a size chart</button></div></div>`;
+  const nc = ch.headers.length;
+  return `<div><div class="pdh"><h3>Size chart</h3>${copyFrom}</div>
+    <div class="mini"><table><tr>${ch.headers.map((h, c) => `<th><div class="szn"><input type="text" id="ch-${i}-${c}" data-p="${base}.headers.${c}" data-file="products" value="${E(h)}" style="width:${c ? 110 : 70}px" aria-label="Column name">${c ? `<button class="x" data-chartdelcol="${i}:${c}" aria-label="Delete column">✕</button>` : ''}</div></th>`).join('')}<th></th></tr>
+    ${ch.rows.map((r, ri) => `<tr>${Array.from({length: nc}, (_, c) => `<td><input type="text" id="cr-${i}-${ri}-${c}" data-p="${base}.rows.${ri}.${c}" data-file="products" value="${E(r[c] ?? '')}" style="width:${c ? 110 : 70}px" aria-label="${E(ch.headers[c])}"></td>`).join('')}<td><button class="x" data-del="${base}.rows" data-i="${ri}" data-file="products" aria-label="Delete row">✕</button></td></tr>`).join('')}</table></div>
+    <div class="ctl"><button class="btn sm" data-chartrow="${i}">+ Add a row</button><button class="btn sm" data-chartcol="${i}">+ Add a column</button><button class="btn sm del" data-chartoff="${i}">Remove size chart</button></div>
+    <p class="hint" style="margin-top:6px">Type inches like 28" or 29 1/2". Shows under "Size chart" on the product page.</p></div>`;
 }
 function stockUI(i) {
   const p = PP()[i], st = p.stock || {}, [tone, label] = stockPill(p), pill = document.getElementById('pill-' + i);
@@ -429,6 +441,7 @@ app.addEventListener('input', e => {
   if (t.id === 'pq') { pq = t.value.trim().toLowerCase(); document.querySelectorAll('tr.prow').forEach(r => { const p = P[+r.dataset.pi]; const hide = pq && !(p.name || '').toLowerCase().includes(pq); r.hidden = hide; const d = r.nextElementSibling; if (d && d.classList.contains('pdet')) d.hidden = hide }); return }
   if (t.dataset.pricecell != null) { const i = +t.dataset.pricecell; ['b', 'p'].forEach(g => { const td = document.getElementById(`prc-${i}-${g}`); if (td) td.innerHTML = priceCell(P[i], i, g === 'p') }); return }
   if (t.dataset.show != null) { P[+t.dataset.show].hidden = !t.checked; return rerender() }
+  if (t.dataset.chartfrom != null && t.value !== '') { P[+t.dataset.chartfrom].sizeChart = JSON.parse(JSON.stringify(P[+t.value].sizeChart)); return rerender() }
   if (t.dataset.pgroup) { const [i, g] = t.dataset.pgroup.split(':'), v = Math.round(parseFloat(t.value) * 100) / 100; if (!(v >= 0)) return;
     P[+i].sizes.forEach((s, k) => { if (PLUS.test(s.name) === (g === 'plus')) { s.price = v; const el = document.getElementById(`sp-${i}-${k}`); if (el) el.value = v } }); return refreshSavebar() }
   if (t.dataset.stock != null) { const p = P[+t.dataset.stock], c = p.colors[+t.dataset.c], s = p.sizes[+t.dataset.s], v = t.value.trim(), k = skey(c.name, s.name);
@@ -447,6 +460,11 @@ app.addEventListener('click', e => {
     flash = {ok: true, text: 'New product added at the top. It stays hidden until you tick On site.'}; return rerender() }
   if (t.dataset.pcopy != null) { const i = +t.dataset.pcopy, c = JSON.parse(JSON.stringify(P[i])); c.id = ''; c.name = (c.name || 'Product') + ' (copy)'; c.hidden = true; delete c.stock;
     P.splice(i + 1, 0, c); openP.add(c); flash = {ok: true, text: `Copied. "${c.name}" is hidden until you tick On site. Change its name and photos, then save.`}; return rerender() }
+  if (t.dataset.chartnew != null) { const p = P[+t.dataset.chartnew]; p.sizeChart = {headers: ['Size', 'Body length', 'Body width', 'Sleeve length'], rows: p.sizes.map(s => [s.name, '', '', ''])}; return rerender() }
+  if (t.dataset.chartrow != null) { const ch = P[+t.dataset.chartrow].sizeChart; ch.rows.push(ch.headers.map(() => '')); return rerender() }
+  if (t.dataset.chartcol != null) { const ch = P[+t.dataset.chartcol].sizeChart; ch.headers.push('New column'); ch.rows.forEach(r => r.push('')); return rerender() }
+  if (t.dataset.chartdelcol) { const [i, c] = t.dataset.chartdelcol.split(':').map(Number), ch = P[i].sizeChart; ch.headers.splice(c, 1); ch.rows.forEach(r => r.splice(c, 1)); return rerender() }
+  if (t.dataset.chartoff != null) { delete P[+t.dataset.chartoff].sizeChart; return rerender() }
   if (t.dataset.preset) { const [i, k] = t.dataset.preset.split(':').map(Number), [, names, fn] = PRESETS[k]; P[i].sizes = names.map(n => ({name: n, price: fn(n)})); return rerender() }
   if (t.dataset.fill != null) { const i = +t.dataset.fill, p = P[i], n = parseInt(document.getElementById('fill-' + i).value, 10); if (isNaN(n) || n < 0) return;
     p.stock = p.stock || {}; p.colors.forEach(c => p.sizes.forEach(s => { const k = skey(c.name, s.name); if (typeof p.stock[k] !== 'number') p.stock[k] = n })); return rerender() }
@@ -461,6 +479,7 @@ function validateProducts() {
   const P = files.products.data.products, ids = new Set();
   for (const p of P) {
     cleanStock(p);
+    if (p.sizeChart && !(p.sizeChart.rows || []).length) delete p.sizeChart;
     if (!p.name.trim()) return 'Every product needs a name.';
     if (!p.id) { let base = p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'product', id = base, n = 2; while (P.some(q => q !== p && q.id === id)) id = base + '-' + n++; p.id = id }
     if (ids.has(p.id)) return `Two products share the id "${p.id}".`; ids.add(p.id);
