@@ -64,12 +64,16 @@ ICON = {
     'phone': '<svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>',
     'mail': '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
     'fb': '<svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v7h4v-7h3l1-4h-4V8z"/></svg>',
+    'ig': '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6"/></svg>',
 }
 
 CT = C['contact']
 TEL = re.sub(r'[^0-9]', '', CT.get('phone', ''))
 TEL = ('+1' + TEL) if len(TEL) == 10 else ('+' + TEL if TEL else '')
 TRACK = C.get('tracking', {})
+# Social pages from the admin Contact tab; each one shows only when its link is filled in.
+SOCIAL = [(k, CT[k].strip(), name) for k, name in (('facebook', 'Facebook'), ('instagram', 'Instagram')) if (CT.get(k) or '').strip()]
+NEWTAB = 'target="_blank" rel="noopener"'
 
 # ---------- cattle slugs ----------
 LISTINGS = [l for l in C['cattle']['listings'] if not l.get('hidden')]
@@ -134,7 +138,7 @@ def footer():
  <div><img src="/images/brand/logo-badge-cream.png" alt="Spurlock Cattle Co." width="1000" height="659" loading="lazy"></div>
  <div><h4>Cattle</h4><ul><li><a href="/cattle/">Cattle for sale</a></li><li><a href="/#show">Show ring</a></li><li><a href="/#farm">Our farm</a></li></ul></div>
  <div><h4>Shop</h4><ul><li><a href="/shop/">All products</a></li>{''.join(f'<li><a href="/shop/#{slug(c)}">{e(c)}</a></li>' for c in cats)}<li><a href="/order-status/">Order status</a></li><li><a href="/policies/">Shipping &amp; returns</a></li></ul></div>
- <div><h4>Contact</h4><ul><li>{e(CT.get('address1'))}<br>{e(CT.get('address2'))}</li>{f'<li><a href="tel:{TEL}">{e(CT["phone"])}</a></li>' if TEL else ''}<li><a href="mailto:{e(CT.get('email'))}">{e(CT.get('email'))}</a></li>{f'<li><a href="{e(CT["facebook"])}">Facebook</a></li>' if CT.get('facebook') else ''}</ul></div>
+ <div><h4>Contact</h4><ul><li>{e(CT.get('address1'))}<br>{e(CT.get('address2'))}</li>{f'<li><a href="tel:{TEL}">{e(CT["phone"])}</a></li>' if TEL else ''}<li><a href="mailto:{e(CT.get('email'))}">{e(CT.get('email'))}</a></li>{''.join(f'<li><a class="social" href="{e(u)}" {NEWTAB} aria-label="Spurlock Cattle Co. on {n}">{ICON["fb" if k == "facebook" else "ig"]}<span>{n}</span></a></li>' for k, u, n in SOCIAL)}</ul></div>
  <div class="copy">© {datetime.date.today().year} Spurlock Cattle Co. · Marysville, Ohio</div>
 </div></footer>
 <script src="/assets/store.js" defer></script>
@@ -187,7 +191,7 @@ ORG = {
     'url': SITE + '/', 'logo': SITE + '/images/brand/logo-badge-black.png', 'image': SITE + '/images/brand/scc-sign.jpg',
     'telephone': TEL or None, 'email': CT.get('email'),
     'address': {'@type': 'PostalAddress', 'streetAddress': CT.get('address1'), 'addressLocality': 'Marysville', 'addressRegion': 'OH', 'postalCode': (re.findall(r'\d{5}', CT.get('address2', '')) or [''])[0], 'addressCountry': 'US'},
-    'sameAs': [CT['facebook']] if CT.get('facebook') else [],
+    'sameAs': [u for _, u, _ in SOCIAL],
 }
 ORG = {k: v for k, v in ORG.items() if v}
 
@@ -258,7 +262,7 @@ def build_home():
    <li>{ICON['addr']}<span>{e(CT.get('address1'))}<br>{e(CT.get('address2'))}</span></li>
    {f'<li>{ICON["phone"]}<span><a href="tel:{TEL}">{e(CT["phone"])}</a></span></li>' if TEL else ''}
    <li>{ICON['mail']}<span><a href="mailto:{e(CT.get('email'))}">{e(CT.get('email'))}</a></span></li>
-   {f'<li>{ICON["fb"]}<span><a href="{e(CT["facebook"])}">Follow us on Facebook</a></span></li>' if CT.get('facebook') else ''}
+   {''.join(f'<li>{ICON["fb" if k == "facebook" else "ig"]}<span><a href="{e(u)}" {NEWTAB}>Follow us on {n}</a></span></li>' for k, u, n in SOCIAL)}
   </ul><p class="note">{rich(CT.get('note'))}</p></div>
  {contact_form('Website inquiry')}
 </div></section>
