@@ -192,6 +192,7 @@ ORG = {
     'telephone': TEL or None, 'email': CT.get('email'),
     'address': {'@type': 'PostalAddress', 'streetAddress': CT.get('address1'), 'addressLocality': 'Marysville', 'addressRegion': 'OH', 'postalCode': (re.findall(r'\d{5}', CT.get('address2', '')) or [''])[0], 'addressCountry': 'US'},
     'sameAs': [u for _, u, _ in SOCIAL],
+    'areaServed': ['Union County, Ohio', 'Central Ohio'],
 }
 ORG = {k: v for k, v in ORG.items() if v}
 
@@ -268,7 +269,7 @@ def build_home():
 </div></section>
 '''
     page('/', 'Spurlock Cattle Co. | Show Steers & Feeder Calves | Marysville, Ohio',
-         'Family-raised show steers and feeder calves from Marysville, Ohio, plus Spurlock Cattle Co. farm apparel. See cattle for sale and shop tees, youth shirts and onesies.',
+         'Family-raised show steers and feeder calves from Marysville, Union County, Ohio, plus Spurlock Cattle Co. farm apparel. See cattle for sale and shop tees, youth shirts and onesies.',
          body, jsonld=[ORG, {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Spurlock Cattle Co.', 'url': SITE + '/'}], priority='1.0')
 
 # ---------- shop ----------
@@ -351,8 +352,8 @@ def build_cattle():
  <div style="padding:16px 0 32px">{grid}</div><p class="note">{rich(k.get('note'))}</p>
 </div>
 <section class="section white" id="contact"><div class="wrap split" style="align-items:start"><div><div class="label">Looking for a calf?</div><h2>Tell us what you need</h2><p class="lede" style="margin-top:16px">Let us know what you're looking for and when. We'll reach out when we have a calf that fits.</p></div>{contact_form('Calf inquiry', preset='A show steer or feeder calf', form='calf')}</div></section>'''
-    page('/cattle/', 'Show Steers & Feeder Calves for Sale in Ohio | Spurlock Cattle Co.',
-         'Show steers and feeder calves for sale from Spurlock Cattle Co. in Marysville, Ohio. Family raised, well started, private treaty.', body, active='/cattle/', image='images/photos/our-herd.jpg', priority='0.9')
+    page('/cattle/', 'Ohio Feeder Calves & Show Steers for Sale | Spurlock Cattle Co.',
+         'Feeder calves and show steers for sale in Marysville, Union County, Ohio. Family raised, well started and sold private treaty for fair and youth projects.', body, active='/cattle/', image='images/photos/our-herd.jpg', priority='0.9')
     for l in LISTINGS:
         st = l.get('status', '')
         cls = 'sold' if 'sold' in st.lower() else 'available' if st.lower() == 'available' else ''
