@@ -268,7 +268,7 @@ def build_home():
 </div></section>
 '''
     page('/', 'Spurlock Cattle Co. | Show Steers & Feeder Calves | Marysville, Ohio',
-         'Family-raised show steers and feeder calves from Marysville, Ohio, plus Spurlock Cattle Co. farm apparel. See cattle for sale and shop tees, youth shirts, onesies and hats.',
+         'Family-raised show steers and feeder calves from Marysville, Ohio, plus Spurlock Cattle Co. farm apparel. See cattle for sale and shop tees, youth shirts and onesies.',
          body, jsonld=[ORG, {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Spurlock Cattle Co.', 'url': SITE + '/'}], priority='1.0')
 
 # ---------- shop ----------
@@ -285,8 +285,8 @@ def build_shop():
 </div>
 <script>{{const h=decodeURIComponent(location.hash.slice(1));const b=h&&document.getElementById(h);if(b&&b.classList.contains('chip'))setTimeout(()=>b.click(),0)}}</script>'''
     ld = {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': f"{SITE}/shop/{p['id']}/"} for i, p in enumerate(PRODUCTS)]}
-    page('/shop/', 'Farm Apparel: Cattle Tees, Youth Shirts & Hats | Spurlock Cattle Co.',
-         'Shop Spurlock Cattle Co. farm apparel: cattle tees, the Ice Cream Drip Tee, youth shirts, baby onesies, trucker hats and more. Made to order in the USA.',
+    page('/shop/', 'Farm Apparel: Cattle Tees, Youth Shirts & Onesies | Spurlock Cattle Co.',
+         'Shop Spurlock Cattle Co. farm apparel: cattle tees, the Ice Cream Drip Tee, youth shirts, baby onesies and more. Made to order in the USA.',
          body, active='/shop/', image='images/photos/kids-ice-cream-tees.jpg', jsonld=[ld], priority='0.9')
 
 def build_product(p):

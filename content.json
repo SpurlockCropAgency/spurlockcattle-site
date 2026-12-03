@@ -117,7 +117,7 @@
  },
  "bandText": "Raised right here in Ohio.",
  "store": {
-  "intro": "Wear the brand. Tees, youth shirts, baby onesies, hats and coolers, made to order in the USA and shipped to your door.",
+  "intro": "Wear the brand. Tees, youth shirts and baby onesies, made to order in the USA and shipped to your door.",
   "featured": [
    {
     "product": "ice-cream-drip-tee",
@@ -134,7 +134,7 @@
    {
     "product": "scc-little-feed-crew-baby-onesie",
     "title": "Baby onesies",
-    "text": "Ice cream and Little Feed Crew onesies for the littlest cattle fans.",
+    "text": "Ice cream onesies for the littlest cattle fans.",
     "photo": "images/photos/baby-onesie.jpg"
    },
    {
