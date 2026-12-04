@@ -139,7 +139,8 @@ async function checkout(body, env, reply) {
   params.append('metadata[order]', text.slice(0, 500));
   params.append('payment_intent_data[description]', text.slice(0, 1000));
   params.append('metadata[status]', 'Order received');
-  params.append('custom_text[submit][message]', 'Everything is made to order. Check on your order anytime at spurlockcattle.com/order-status with your email and ZIP code.');
+  const make = String(ship.makeDays || '').trim().slice(0, 60);
+  params.append('custom_text[submit][message]', `${make ? `Everything is custom made to order. Please allow ${make} for your order to be made before it ships.` : 'Everything is made to order.'} Check on your order anytime at spurlockcattle.com/order-status with your email and ZIP code.`);
 
   const { ok, data } = await stripe(env, 'checkout/sessions', { method: 'POST', body: params });
   if (!ok) return reply({ error: (data.error && data.error.message) || 'Stripe error' }, 502);

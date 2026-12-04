@@ -35,6 +35,11 @@ def offered(p):
 PRODUCTS = [q for q in (offered(p) for p in P['products'] if not p.get('hidden')) if q]
 def is_off(p, c, s): return f"{c}|{s}" in p.get('off', [])
 SHIP = P.get('shipping', {})
+MAKE = (SHIP.get('makeDays') or '').strip()  # e.g. '7 to 10 business days'
+MAKE_TXT = f'Custom made to order. Please allow {MAKE} for your order to be made before it ships.' if MAKE else ''
+def make_range():
+    n = [int(x) for x in re.findall(r'\d+', MAKE)][:2]
+    return (n[0], n[-1]) if n else None
 
 e = lambda s: html.escape(str(s if s is not None else ''), quote=True)
 def rich(s):
@@ -280,7 +285,7 @@ def build_shop():
     chips = ''.join(f'<button class="chip" aria-pressed="{str(c == "All").lower()}" data-cat="{e(c)}" id="{slug(c)}">{e(c)}</button>' for c in ['All'] + cats)
     body = f'''<div class="wrap">
  <div class="shop-head"><div class="label">Made to order in the USA</div><h1 style="font-size:clamp(36px,4vw,52px)">Spurlock Cattle Co. store</h1>
- <p class="lede" style="margin-top:10px">{rich(C['store']['intro'])} {f"Free shipping on orders of {money(SHIP['freeOver'])} or more." if SHIP.get('freeOver') else ''}</p></div>
+ <p class="lede" style="margin-top:10px">{rich(C['store']['intro'])} {f"Free shipping on orders of {money(SHIP['freeOver'])} or more." if SHIP.get('freeOver') else ''}</p>{f'<p class="mto">{e(MAKE_TXT)}</p>' if MAKE_TXT else ''}</div>
  <div class="chips" role="group" aria-label="Filter products">{chips}</div>
  <div class="grid g4" id="shopGrid" style="padding-bottom:72px">{''.join(product_card(p) for p in PRODUCTS)}</div>
 </div>
@@ -319,6 +324,7 @@ def build_product(p):
    <div class="opt-label">Size{' <a href="#sizechart" class="sclink" style="font-weight:600;font-size:15px;margin-left:8px">Size chart</a>' if chart else ''}</div><div class="opts">{size_btns}</div>
    <div class="opt-label">Quantity</div><div class="qty"><button id="qMinus" aria-label="Less">−</button><output id="qtyOut">1</output><button id="qPlus" aria-label="More">+</button></div>
    <div class="addrow"><button class="btn primary" id="addBtn" disabled>Choose a size</button></div>
+   {f'<p class="mto">{e(MAKE_TXT)}</p>' if MAKE_TXT else ''}
    <div class="info">
     <details open><summary>Shipping &amp; delivery</summary><p>{e(ship_txt)} {rich(pol.get('shipping', ''))}</p></details>
     <details><summary>Returns &amp; exchanges</summary><p>{rich(pol.get('returns', ''))} <a href="/policies/">Full policy</a></p></details>
@@ -330,6 +336,9 @@ def build_product(p):
  </div>
 </div>'''
     offer_ship = {'@type': 'OfferShippingDetails', 'shippingRate': {'@type': 'MonetaryAmount', 'value': SHIP.get('flatRate', 0), 'currency': 'USD'}, 'shippingDestination': {'@type': 'DefinedRegion', 'addressCountry': 'US'}}
+    if make_range():
+        lo_d, hi_d = make_range()
+        offer_ship['deliveryTime'] = {'@type': 'ShippingDeliveryTime', 'handlingTime': {'@type': 'QuantitativeValue', 'minValue': lo_d, 'maxValue': hi_d, 'unitCode': 'DAY'}, 'transitTime': {'@type': 'QuantitativeValue', 'minValue': 2, 'maxValue': 5, 'unitCode': 'DAY'}}
     variants = []
     for c in p['colors']:
         for s in p['sizes']:
@@ -380,7 +389,7 @@ def build_policies():
     ship_txt = f"We charge {money(SHIP.get('flatRate', 0))} flat-rate shipping to U.S. addresses." + (f" Orders of {money(SHIP['freeOver'])} or more ship free." if SHIP.get('freeOver') else '')
     body = f'''<div class="wrap" style="padding:48px var(--pad) 80px;max-width:820px">
  <h1 style="font-size:clamp(34px,4vw,48px)">Shipping &amp; returns</h1>
- <h2 style="font-size:26px;margin-top:36px">Shipping</h2><p>{e(ship_txt)}</p><p>{rich(pol.get('shipping', ''))}</p>
+ <h2 style="font-size:26px;margin-top:36px">Shipping</h2><p>{e(ship_txt)}</p>{f'<p><strong>{e(MAKE_TXT)}</strong></p>' if MAKE_TXT else ''}<p>{rich(pol.get('shipping', ''))}</p>
  <h2 style="font-size:26px;margin-top:36px">Returns &amp; exchanges</h2><p>{rich(pol.get('returns', ''))}</p>
  <h2 style="font-size:26px;margin-top:36px">Questions</h2><p>Email <a href="mailto:{e(CT.get('email'))}">{e(CT.get('email'))}</a>{f' or call <a href="tel:{TEL}">{e(CT["phone"])}</a>' if TEL else ''}.</p>
 </div>'''
@@ -402,7 +411,7 @@ def build_order_status():
   <button class="btn primary" type="submit">Find my order</button>
  </form>
  <div id="osOut" class="os-out" role="status" aria-live="polite"></div>
- <p style="margin-top:28px;color:var(--muted)">Everything is made to order, so most orders ship within 1 to 2 weeks. Questions? Email <a href="mailto:__MAIL__">__MAIL__</a>__CALL__.</p>
+ <p style="margin-top:28px;color:var(--muted)">Everything is custom made to order, so __SHIPWHEN__ Questions? Email <a href="mailto:__MAIL__">__MAIL__</a>__CALL__.</p>
 </div>
 <script>
 (function(){var API=__API__;var STEPS=['Order received','Being made','Shipped','Delivered'];
@@ -431,7 +440,7 @@ f.addEventListener('submit',function(ev){ev.preventDefault();var btn=f.querySele
  .catch(function(){msg('Order lookup is not working right now. '+help)})
  .then(function(){btn.disabled=false;btn.textContent='Find my order'})});
 })();
-</script>'''.replace('__API__', api).replace('__MAIL__', mail).replace('__CALL__', call)
+</script>'''.replace('__API__', api).replace('__MAIL__', mail).replace('__CALL__', call).replace('__SHIPWHEN__', e(f'please allow {MAKE} for it to be made before it ships.' if MAKE else 'please allow a little extra time for it to be made before it ships.'))
     page('/order-status/', 'Order Status | Spurlock Cattle Co.', 'Check the status and tracking of your Spurlock Cattle Co. order with your email and ZIP code.', body, priority='0.3')
 
 # ---------- copy static + build ----------

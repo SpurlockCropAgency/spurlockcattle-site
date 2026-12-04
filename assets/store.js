@@ -28,6 +28,7 @@
       <div class="row total"><span>Total</span><span id="cTot">$0.00</span></div>
       <div class="dmsg" id="cMsg" role="alert"></div>
       <button class="btn primary" id="checkout">Check out</button>
+      <div class="mto" id="cMake" hidden></div>
       <div class="note" style="text-align:center">Secure checkout by Stripe. Taxes, if any, are figured at checkout.</div>
     </div>
   </dialog><div class="toast" id="toast" role="status"></div>`);
@@ -45,6 +46,7 @@
       <div class="r"><strong>${money(x.s.price * l.qty)}</strong><div class="qty"><button data-dq="${i}" data-d="-1" aria-label="Less">−</button><output>${l.qty}</output><button data-dq="${i}" data-d="1" aria-label="More">+</button></div></div></li>` }).join('');
     const t = totals(), sh = DATA.shipping || {};
     $('#cSub').textContent = money(t.sub); $('#cShip').textContent = !cart.length ? '—' : t.ship ? money(t.ship) : 'Free'; $('#cTot').textContent = money(t.tot);
+    const mk = (sh.makeDays || '').trim(); $('#cMake').hidden = !cart.length || !mk; $('#cMake').textContent = mk ? `Custom made to order: allow ${mk} before it ships.` : '';
     $('#shipbar').textContent = !cart.length || !sh.freeOver ? '' : t.sub >= sh.freeOver ? 'You get free shipping!' : `Add ${money(sh.freeOver - t.sub)} more for free shipping.`;
     $('#checkout').disabled = !cart.length;
   }
