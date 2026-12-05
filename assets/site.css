@@ -248,3 +248,12 @@ dialog::backdrop{background:rgba(20,18,16,.55)}
 .drawer .mto{margin:0 0 10px;font-size:14px}
 
 .opt:empty{display:none}
+
+.codebox{display:flex;gap:8px;margin:0}
+.codebox[hidden],.codeon[hidden],.codeoff[hidden]{display:none}
+.codebox input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-btn);font:inherit;font-size:16px;text-transform:uppercase;background:var(--white)}
+.codebox .btn{flex:none}
+.codeon{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;background:#eef5ea;border:1px solid #b9d3ad;border-radius:var(--r-btn);padding:8px 12px}
+.codemsg{font-size:14px;color:var(--red,#A52B22)}
+.codemsg:empty{display:none}
+.codeoff{color:#2f6b2a}

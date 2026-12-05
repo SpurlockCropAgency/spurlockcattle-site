@@ -426,7 +426,7 @@ function renderLogin(err) {
 
 const HELP = `<section class="sec"><h2>How this works</h2>
  <p><strong>Edit website:</strong> you see your real pages. Click any words and type. Click a photo to swap it. Point at a home page section to move it up, down, or hide it. Use <em>+ Add another</em> and the red ✕ for lists like the trust strip, facts and paragraphs. Pick other pages at the top, and tap <em>Phone</em> to check how it looks on a phone. Nothing goes live until you tap <strong>Save and publish</strong>.</p>
- <p><strong>Discounts:</strong> make a code (like FAIR20), choose % or $ off, and optionally a minimum order, a use limit, an end date or first orders only. Customers type it on the payment page. Pause a code any time.</p>
+ <p><strong>Discounts:</strong> make a code (like FAIR20), choose % off, $ off, free shipping, or a discount plus free shipping, and optionally a minimum order, a use limit, an end date or first orders only. Customers type it in their cart. Pause a code any time.</p>
  <p><strong>Save and publish</strong> puts your changes on spurlockcattle.com. They show up in about 1–2 minutes. Refresh the site to see them.</p><p><strong>Every product and every calf gets its own page</strong> (like spurlockcattle.com/shop/hat/). Use those links in Facebook posts and ads so people land right on the item.</p>
  <p><strong>Cattle for sale:</strong> add an animal, upload a photo, and set the status. Mark it <em>Sold</em> to show a pink Sold tag, or tick <em>Hide</em> to take it off the site.</p>
  <p><strong>Store products:</strong> every product is one row. Change the name, type, price and who makes it right in the row. Tap ▸ to open sizes, colors, photos and stock. <em>Copy</em> makes a new product with the same sizes, prices and colors. Untick <em>On site</em> to take something off without deleting it.</p>
@@ -639,21 +639,22 @@ function discountsView() {
   const L = disc.list || [], now = Date.now() / 1000;
   const state = c => !c.active ? ['Paused', 'muted'] : c.ends && c.ends < now ? ['Ended', 'muted'] : c.max && c.used >= c.max ? ['Used up', 'muted'] : ['Live', 'ok'];
   const rows = L.map(c => { const [s, cls] = state(c);
-    return `<div class="row dcode"><div><div class="dname">${E(c.code)}</div><div class="muted">${c.percent ? c.percent + '% off' : dmoney(c.amount) + ' off'}${c.min ? ' · orders of ' + dmoney(c.min) + '+' : ''}${c.firstOnly ? ' · first order only' : ''}${c.ends ? ' · ends ' + new Date(c.ends * 1000).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''}</div>
+    return `<div class="row dcode"><div><div class="dname">${E(c.code)}</div><div class="muted">${[c.percent ? c.percent + '% off' : c.amount ? dmoney(c.amount) + ' off' : '', c.freeShip ? 'free shipping' : ''].filter(Boolean).join(' + ')}${c.min ? ' · orders of ' + dmoney(c.min) + '+' : ''}${c.firstOnly ? ' · first order only' : ''}${c.ends ? ' · ends ' + new Date(c.ends * 1000).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''}</div>
      <div class="muted">Used ${c.used}${c.max ? ' of ' + c.max : ''} time${c.used === 1 ? '' : 's'}</div></div>
      <div class="ctl" style="align-items:center;margin:0"><span class="pill ${cls}">${s}</span><button class="btn sm" data-dcopy="${E(c.code)}">Copy</button><button class="btn sm" data-dtoggle="${E(c.id)}" data-on="${c.active ? 0 : 1}">${c.active ? 'Pause' : 'Turn back on'}</button></div></div>` }).join('');
   return `<section class="sec"><h2>New discount code</h2>
    ${disc.note ? `<div class="msg ${disc.note.ok ? 'ok' : 'err'}">${E(disc.note.text)}</div>` : ''}
    <div class="dform">
     <div class="f"><label for="dcode">Code customers type</label><div style="display:flex;gap:6px"><input type="text" id="dcode" placeholder="FAIR20" autocomplete="off" style="text-transform:uppercase"><button class="btn sm" data-dgen>Make one</button></div></div>
-    <div class="f"><label for="dkind">Discount</label><div style="display:flex;gap:6px"><select id="dkind" style="width:110px;flex:none"><option value="percent">% off</option><option value="amount">$ off</option></select><input type="number" id="dval" min="1" step="1" placeholder="20" inputmode="decimal"></div></div>
+    <div class="f"><label for="dkind">Discount</label><div style="display:flex;gap:6px"><select id="dkind" style="width:150px;flex:none"><option value="percent">% off</option><option value="amount">$ off</option><option value="none">No discount</option></select><input type="number" id="dval" min="1" step="1" placeholder="20" inputmode="decimal"></div></div>
+    <label class="chk"><input type="checkbox" id="dship">Free shipping</label>
     <div class="f"><label for="dmin">Minimum order ($)</label><input type="number" id="dmin" min="0" step="1" placeholder="Optional" inputmode="decimal"></div>
     <div class="f"><label for="duses">Total uses allowed</label><input type="number" id="duses" min="1" step="1" placeholder="No limit" inputmode="numeric"></div>
     <div class="f"><label for="dends">Last day it works</label><input type="date" id="dends"></div>
     <label class="chk"><input type="checkbox" id="dfirst">First-time customers only</label>
    </div>
    <div class="ctl"><button class="btn dark" id="dcreate">Create code</button></div>
-   <p class="hint" style="margin-bottom:0">Customers type the code on the payment page (it says <em>Add promotion code</em>). Codes come off the shirts, not shipping. Codes can't be edited once made: pause one and make a new one instead.</p></section>
+   <p class="hint" style="margin-bottom:0">Customers type the code in their cart, in the <em>Discount code</em> box, and see the new total before they pay. For free shipping only, pick <em>No discount</em> and check <em>Free shipping</em>. Codes can't be edited once made: pause one and make a new one instead.</p></section>
    <section class="sec"><div class="ohead" style="margin-bottom:10px"><h2 style="margin:0">Your codes</h2><button class="btn sm" id="dreload">Reload</button></div>
    ${disc.err ? `<div class="msg err">${E(disc.err)}</div>` : !disc.list ? '<p class="muted">Loading codes…</p>' : L.length ? `<div class="rows">${rows}</div>` : '<p class="muted" style="margin:0">No codes yet. Make your first one above.</p>'}</section>`;
 }
@@ -663,10 +664,11 @@ app.addEventListener('click', async e => { const t = e.target.closest('button');
   if (t.dataset.dcopy) { await copyText(t.dataset.dcopy); t.textContent = 'Copied'; return }
   if (t.dataset.dtoggle) { t.disabled = true; try { await ocall('/admin/discounts', {action: 'toggle', id: t.dataset.dtoggle, active: t.dataset.on === '1'}); disc.note = {ok: true, text: t.dataset.on === '1' ? 'Code turned back on.' : 'Code paused. Customers can’t use it now.'} } catch (err) { disc.note = {ok: false, text: omsg(err)} } disc.list = null; return loadDiscounts() }
   if (t.id === 'dcreate') { const v = id => document.getElementById(id).value.trim();
-    const body = {action: 'create', code: v('dcode').toUpperCase(), kind: v('dkind'), value: v('dval'), min: v('dmin'), uses: v('duses'), ends: v('dends'), firstOnly: document.getElementById('dfirst').checked};
-    if (!body.code || !body.value) { disc.note = {ok: false, text: 'Type a code and how much it takes off.'}; return rerender() }
+    const body = {action: 'create', code: v('dcode').toUpperCase(), kind: v('dkind'), value: v('dval'), min: v('dmin'), uses: v('duses'), ends: v('dends'), firstOnly: document.getElementById('dfirst').checked, freeShip: document.getElementById('dship').checked};
+    if (!body.code) { disc.note = {ok: false, text: 'Type the code customers will use.'}; return rerender() }
+    if (body.kind === 'none' ? !body.freeShip : !body.value) { disc.note = {ok: false, text: body.kind === 'none' ? 'Check Free shipping, or pick % off or $ off.' : 'Type how much it takes off, or pick No discount for free shipping only.'}; return rerender() }
     t.disabled = true; t.textContent = 'Creating…';
-    try { await ocall('/admin/discounts', body); disc.note = {ok: true, text: `${body.code} is live. Share it anywhere; customers type it on the payment page.`} } catch (err) { disc.note = {ok: false, text: 'Could not create it. ' + omsg(err)} }
+    try { await ocall('/admin/discounts', body); disc.note = {ok: true, text: `${body.code} is live. Share it anywhere; customers type it in their cart.`} } catch (err) { disc.note = {ok: false, text: 'Could not create it. ' + omsg(err)} }
     disc.list = null; return loadDiscounts() }
 });
 

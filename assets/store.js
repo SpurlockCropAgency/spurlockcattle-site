@@ -7,7 +7,10 @@
   let DATA = {products: [], shipping: {flatRate: 0, freeOver: 0}, checkoutUrl: ''};
   let cart = [];
   try { cart = JSON.parse(localStorage.getItem('scc-cart') || '[]') } catch (e) {}
-  const persist = () => { try { localStorage.setItem('scc-cart', JSON.stringify(cart)) } catch (e) {} };
+  // Discount code: checked with the checkout helper, then sent with the cart. The helper re-checks it at checkout.
+  let promo = null;
+  try { promo = JSON.parse(localStorage.getItem('scc-code') || 'null') } catch (e) {}
+  const persist = () => { try { localStorage.setItem('scc-cart', JSON.stringify(cart)); localStorage.setItem('scc-code', JSON.stringify(promo)) } catch (e) {} };
   const find = id => DATA.products.find(p => p.id === id && !p.hidden);
   // Stock: products.json "stock" holds counts by "Color|Size". No number means not counted (always for sale); 0 means sold out.
   const left = (p, color, size) => { const v = p && p.stock && p.stock[color + '|' + size]; return typeof v === 'number' ? v : 99 };
@@ -24,8 +27,12 @@
     <div class="dfoot">
       <div class="shipbar" id="shipbar"></div>
       <div class="row"><span>Subtotal</span><span id="cSub">$0.00</span></div>
+      <div class="row codeoff" id="cOffRow" hidden><span id="cOffName">Discount</span><span id="cOff"></span></div>
       <div class="row"><span>Shipping</span><span id="cShip">—</span></div>
       <div class="row total"><span>Total</span><span id="cTot">$0.00</span></div>
+      <form class="codebox" id="codeForm"><input id="codeIn" placeholder="Discount code" autocomplete="off" autocapitalize="characters" aria-label="Discount code"><button class="btn" id="codeBtn">Apply</button></form>
+      <div class="codeon" id="codeOn" hidden><span id="codeTxt"></span><button type="button" class="rm" id="codeRm">Remove</button></div>
+      <div class="codemsg" id="codeMsg" role="alert"></div>
       <div class="dmsg" id="cMsg" role="alert"></div>
       <button class="btn primary" id="checkout">Check out</button>
       <div class="mto" id="cMake" hidden></div>
@@ -35,8 +42,10 @@
 
   function totals() {
     let sub = 0; cart.forEach(l => { const i = info(l); if (i) sub += i.s.price * l.qty });
-    const sh = DATA.shipping || {}; const ship = !cart.length ? 0 : (sh.freeOver && sub >= sh.freeOver ? 0 : sh.flatRate || 0);
-    return {sub, ship, tot: sub + ship};
+    const sh = DATA.shipping || {}; let ship = !cart.length ? 0 : (sh.freeOver && sub >= sh.freeOver ? 0 : sh.flatRate || 0);
+    let off = 0;
+    if (promo && cart.length) { off = promo.percent ? Math.round(sub * promo.percent) / 100 : Math.min(sub, (promo.amount || 0) / 100); if (promo.freeShip) ship = 0 }
+    return {sub, off, ship, tot: sub - off + ship};
   }
   function render() {
     if (DATA.products.length) cart = cart.filter(info);
@@ -46,8 +55,11 @@
       <div class="r"><strong>${money(x.s.price * l.qty)}</strong><div class="qty"><button data-dq="${i}" data-d="-1" aria-label="Less">−</button><output>${l.qty}</output><button data-dq="${i}" data-d="1" aria-label="More">+</button></div></div></li>` }).join('');
     const t = totals(), sh = DATA.shipping || {};
     $('#cSub').textContent = money(t.sub); $('#cShip').textContent = !cart.length ? '—' : t.ship ? money(t.ship) : 'Free'; $('#cTot').textContent = money(t.tot);
+    $('#cOffRow').hidden = !t.off; $('#cOff').textContent = '−' + money(t.off); $('#cOffName').textContent = promo ? `Code ${promo.code}` : 'Discount';
+    $('#codeForm').hidden = !!promo || !cart.length; $('#codeOn').hidden = !promo || !cart.length;
+    if (promo) $('#codeTxt').innerHTML = `<strong>${esc(promo.code)}</strong>: ${esc(promo.label)}`;
     const mk = (sh.makeDays || '').trim(); $('#cMake').hidden = !cart.length || !mk; $('#cMake').textContent = mk ? `Custom made to order: allow ${mk} before it ships.` : '';
-    $('#shipbar').textContent = !cart.length || !sh.freeOver ? '' : t.sub >= sh.freeOver ? 'You get free shipping!' : `Add ${money(sh.freeOver - t.sub)} more for free shipping.`;
+    $('#shipbar').textContent = !cart.length || !sh.freeOver || (promo && promo.freeShip) ? '' : t.sub >= sh.freeOver ? 'You get free shipping!' : `Add ${money(sh.freeOver - t.sub)} more for free shipping.`;
     $('#checkout').disabled = !cart.length;
   }
   const save = () => { persist(); render() };
@@ -71,8 +83,10 @@
     const b = $('#checkout'); b.disabled = true; b.textContent = 'Opening secure checkout…';
     track('begin_checkout', {currency: 'USD', value: totals().tot});
     try {
-      const r = await fetch(DATA.checkoutUrl, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({items: cart})});
-      const j = await r.json(); if (!r.ok || !j.url) throw new Error(j.error || 'Checkout failed');
+      const r = await fetch(DATA.checkoutUrl, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({items: cart, code: promo ? promo.code : ''})});
+      const j = await r.json();
+      if (j.codeError) { promo = null; save(); codeMsg(j.error + ' It was removed, so check out again or try another code.'); b.disabled = false; b.textContent = 'Check out'; return }
+      if (!r.ok || !j.url) throw new Error(j.error || 'Checkout failed');
       location.href = j.url;
     } catch (err) { m.textContent = 'Sorry, checkout could not open: ' + err.message + '. Please try again.'; m.style.display = 'block'; b.disabled = false; b.textContent = 'Check out' }
   }
@@ -85,6 +99,18 @@
     else if (t.dataset.dq) { const l = cart[+t.dataset.dq]; l.qty = Math.max(1, Math.min(20, l.qty + +t.dataset.d)); save() }
     else if (t.id === 'checkout') checkout();
   });
+  const codeMsg = t => { $('#codeMsg').textContent = t || '' };
+  $('#codeForm').addEventListener('submit', async e => {
+    e.preventDefault(); const code = $('#codeIn').value.trim().toUpperCase(); if (!code) return;
+    const b = $('#codeBtn'); b.disabled = true; b.textContent = '…'; codeMsg('');
+    try {
+      const r = await fetch(new URL('code', DATA.checkoutUrl), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({code, subtotal: totals().sub})});
+      const j = await r.json(); if (!r.ok || !j.ok) throw new Error(j.error || 'That code did not work.');
+      promo = {code: j.code, label: j.label, freeShip: j.freeShip, percent: j.percent, amount: j.amount}; $('#codeIn').value = ''; save();
+    } catch (err) { codeMsg(err.message) }
+    b.disabled = false; b.textContent = 'Apply';
+  });
+  $('#codeRm').addEventListener('click', () => { promo = null; codeMsg(''); save() });
   $('#cart').addEventListener('click', e => { if (e.target.id === 'cart') e.target.close() });
 
   // ---------- shop page: filters + swatches ----------

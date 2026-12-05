@@ -65,6 +65,7 @@ export default {
     try { body = await request.json(); } catch { return reply({ error: 'Bad request' }, 400); }
     const path = url.pathname.replace(/\/+$/, '');
     if (path === '/status') return orderStatus(body, env, reply);
+    if (path === '/code') return codePreview(body, env, reply);
     if (path === '/admin/orders' || path === '/admin/order' || path === '/admin/discounts') {
       if (!(await isAdmin(request.headers.get('X-Admin-Key'))))
         return reply({ error: 'Your admin key did not work. Log out and back in on the admin page.' }, 401);
@@ -112,8 +113,16 @@ async function checkout(body, env, reply) {
     summary.push(`${qty}x ${p.name} | ${color.name} | ${size.name} | ${p.fulfill}`);
   }
 
+  // Discount code typed in the cart. Checked here so a code can also make shipping free
+  // (Stripe's own code box can only take money off the items).
+  let promo = null;
+  if (String(body.code || '').trim()) {
+    const f = await findCode(env, body.code, subtotal);
+    if (f.error) return reply({ error: f.error, codeError: true }, 400);
+    promo = f;
+  }
   const ship = catalog.shipping || {};
-  const freeShip = ship.freeOver && subtotal >= Math.round(ship.freeOver * 100);
+  const freeShip = (promo && promo.freeShip) || (ship.freeOver && subtotal >= Math.round(ship.freeOver * 100));
   const shipCents = freeShip ? 0 : Math.round((ship.flatRate || 0) * 100);
 
   params.append('mode', 'payment');
@@ -124,7 +133,7 @@ async function checkout(body, env, reply) {
   params.append('cancel_url', `${SITE}/shop/`);
   (ship.countries || ['US']).forEach((c, i) => params.append(`shipping_address_collection[allowed_countries][${i}]`, c));
   params.append('shipping_options[0][shipping_rate_data][type]', 'fixed_amount');
-  params.append('shipping_options[0][shipping_rate_data][display_name]', freeShip ? 'Free shipping' : 'Standard shipping');
+  params.append('shipping_options[0][shipping_rate_data][display_name]', promo && promo.freeShip ? `Free shipping (${promo.code})` : freeShip ? 'Free shipping' : 'Standard shipping');
   params.append('shipping_options[0][shipping_rate_data][fixed_amount][amount]', shipCents);
   params.append('shipping_options[0][shipping_rate_data][fixed_amount][currency]', 'usd');
   // Shipping is never taxed (Seth's choice, Dec 2026): Stripe's nontaxable code, even when Stripe Tax is
@@ -132,7 +141,12 @@ async function checkout(body, env, reply) {
   params.append('shipping_options[0][shipping_rate_data][tax_behavior]', 'exclusive');
   params.append('shipping_options[0][shipping_rate_data][tax_code]', 'txcd_00000000');
   if (autoTax) params.append('automatic_tax[enabled]', 'true');
-  params.append('allow_promotion_codes', 'true'); // discount code box at checkout (codes are made on the admin's Discounts tab)
+  // Codes are typed in the cart (made on the admin's Discounts tab), not on Stripe's page.
+  if (promo) {
+    params.append('metadata[code]', promo.code);
+    if (promo.shipOnly) params.append('metadata[shiponly_promo]', promo.id);
+    else params.append('discounts[0][promotion_code]', promo.id);
+  }
   params.append('phone_number_collection[enabled]', 'true');
   params.append('billing_address_collection', 'auto');
   const text = summary.join('\n');
@@ -143,8 +157,48 @@ async function checkout(body, env, reply) {
   params.append('custom_text[submit][message]', `${make ? `Everything is custom made to order. Please allow ${make} for your order to be made before it ships.` : 'Everything is made to order.'} Check on your order anytime at spurlockcattle.com/order-status with your email and ZIP code.`);
 
   const { ok, data } = await stripe(env, 'checkout/sessions', { method: 'POST', body: params });
-  if (!ok) return reply({ error: (data.error && data.error.message) || 'Stripe error' }, 502);
+  if (!ok) {
+    const msg = (data.error && data.error.message) || 'Stripe error';
+    if (promo && /promotion|coupon|discount|first.time|redeem/i.test(msg)) return reply({ error: `${promo.code} can't be used on this order.`, codeError: true }, 400);
+    return reply({ error: msg }, 502);
+  }
   return reply({ url: data.url });
+}
+
+// ---------------- discount codes (customers) ----------------
+// Free-shipping-only codes are Stripe promotion codes too (so they show in Stripe and the admin), but their
+// coupon is never applied: metadata shiponly=1 tells this helper to just zero the shipping. Their uses are
+// counted in metadata "used" by the webhook, since Stripe only counts codes it applies.
+async function findCode(env, raw, subtotalCents) {
+  const code = String(raw || '').trim().toUpperCase().slice(0, 40);
+  const bad = { error: `Sorry, ${code || 'that code'} isn't a working code.` };
+  if (!/^[A-Z0-9-]{3,40}$/.test(code)) return bad;
+  const r = await stripe(env, `promotion_codes?code=${encodeURIComponent(code)}&active=true&limit=1`);
+  if (!r.ok) return { error: 'Codes are not working right now. Try again, or check out without it.' };
+  const pc = r.data.data[0];
+  if (!pc) return bad;
+  const m = pc.metadata || {}, rs = pc.restrictions || {}, now = Date.now() / 1000;
+  if (pc.expires_at && pc.expires_at < now) return { error: `Sorry, ${code} has ended.` };
+  const shipOnly = m.shiponly === '1', used = shipOnly ? parseInt(m.used || 0, 10) : pc.times_redeemed || 0;
+  if (pc.max_redemptions && used >= pc.max_redemptions) return { error: `Sorry, ${code} has been used up.` };
+  if (rs.minimum_amount && subtotalCents != null && subtotalCents < rs.minimum_amount)
+    return { error: `${code} works on orders of $${(rs.minimum_amount / 100).toFixed(2)} or more.` };
+  let percent = 0, amount = 0;
+  if (!shipOnly) {
+    const cid = (pc.promotion && pc.promotion.coupon) || pc.coupon, id = typeof cid === 'string' ? cid : cid && cid.id;
+    const c = typeof cid === 'object' && cid ? cid : id ? (await stripe(env, `coupons/${id}`)).data || {} : {};
+    percent = c.percent_off || 0; amount = c.amount_off || 0;
+  }
+  return { id: pc.id, code, freeShip: m.freeship === '1', shipOnly, percent, amount, firstOnly: !!rs.first_time_transaction };
+}
+
+async function codePreview(body, env, reply) {
+  const sub = body.subtotal == null ? null : Math.round(Number(body.subtotal) * 100);
+  const f = await findCode(env, body.code, Number.isFinite(sub) ? sub : null);
+  if (f.error) return reply({ error: f.error }, 400);
+  const off = f.percent ? `${f.percent}% off` : f.amount ? `$${(f.amount / 100).toFixed(2)} off` : '';
+  return reply({ ok: true, code: f.code, freeShip: f.freeShip, percent: f.percent, amount: f.amount,
+    label: [off, f.freeShip ? 'free shipping' : ''].filter(Boolean).join(' + ') + (f.firstOnly ? ' (first order only)' : '') });
 }
 
 // ---------------- order status (customers) ----------------
@@ -251,12 +305,17 @@ async function adminDiscounts(body, env, reply) {
     return r.ok ? reply({ ok: true }) : err(r);
   }
   if (body.action === 'create') {
-    const code = String(body.code || '').trim().toUpperCase(), kind = body.kind === 'amount' ? 'amount' : 'percent';
-    const value = Number(body.value), min = Number(body.min || 0), uses = parseInt(body.uses || 0, 10);
+    const code = String(body.code || '').trim().toUpperCase(), kind = ['amount', 'none'].includes(body.kind) ? body.kind : 'percent';
+    const value = Number(body.value), min = Number(body.min || 0), uses = parseInt(body.uses || 0, 10), freeShip = !!body.freeShip;
+    const shipOnly = kind === 'none';
     if (!/^[A-Z0-9-]{3,30}$/.test(code)) return reply({ error: 'Codes need 3 to 30 letters, numbers or dashes.' }, 400);
-    if (!(value > 0) || (kind === 'percent' && value > 100)) return reply({ error: kind === 'percent' ? 'Pick a percent from 1 to 100.' : 'Pick a dollar amount above $0.' }, 400);
-    const cp = new URLSearchParams({ duration: 'once', name: code.slice(0, 40) });
-    if (kind === 'percent') cp.append('percent_off', String(Math.round(value * 100) / 100));
+    if (shipOnly && !freeShip) return reply({ error: 'Pick a discount, free shipping, or both.' }, 400);
+    if (!shipOnly && (!(value > 0) || (kind === 'percent' && value > 100))) return reply({ error: kind === 'percent' ? 'Pick a percent from 1 to 100.' : 'Pick a dollar amount above $0.' }, 400);
+    if (shipOnly && body.firstOnly) return reply({ error: '"First-time customers only" works only on codes that take money off.' }, 400);
+    const cp = new URLSearchParams({ duration: 'once', name: (shipOnly ? code + ' free shipping' : code).slice(0, 40) });
+    // A shipping-only code's coupon is a placeholder that is never applied (see findCode).
+    if (shipOnly) { cp.append('amount_off', '1'); cp.append('currency', 'usd'); cp.append('metadata[shiponly]', '1'); }
+    else if (kind === 'percent') cp.append('percent_off', String(Math.round(value * 100) / 100));
     else { cp.append('amount_off', String(Math.round(value * 100))); cp.append('currency', 'usd'); }
     const c = await stripe(env, 'coupons', { method: 'POST', body: cp });
     if (!c.ok) return err(c);
@@ -265,6 +324,8 @@ async function adminDiscounts(body, env, reply) {
     if (body.ends && /^\d{4}-\d{2}-\d{2}$/.test(body.ends)) pp.append('expires_at', String(Math.floor(Date.parse(body.ends + 'T23:59:59-06:00') / 1000)));
     if (min > 0) { pp.append('restrictions[minimum_amount]', String(Math.round(min * 100))); pp.append('restrictions[minimum_amount_currency]', 'usd'); }
     if (body.firstOnly) pp.append('restrictions[first_time_transaction]', 'true');
+    if (freeShip) pp.append('metadata[freeship]', '1');
+    if (shipOnly) { pp.append('metadata[shiponly]', '1'); pp.append('metadata[used]', '0'); }
     const p = await stripe(env, 'promotion_codes', { method: 'POST', body: pp });
     if (!p.ok) { await stripe(env, `coupons/${c.data.id}`, { method: 'DELETE' }); return err(p); }
     return reply({ ok: true });
@@ -274,9 +335,11 @@ async function adminDiscounts(body, env, reply) {
   const coupons = new Map(((cr.ok && cr.data.data) || []).map(c => [c.id, c]));
   const cid = pc => { const x = (pc.promotion && pc.promotion.coupon) || pc.coupon; return typeof x === 'string' ? x : x && x.id; };
   const codes = pr.data.data.map(pc => {
-    const c = coupons.get(cid(pc)) || (typeof pc.coupon === 'object' ? pc.coupon : {}) || {}, r = pc.restrictions || {};
-    return { id: pc.id, code: pc.code, active: pc.active, used: pc.times_redeemed || 0, max: pc.max_redemptions || 0, ends: pc.expires_at || 0,
-      min: r.minimum_amount || 0, firstOnly: !!r.first_time_transaction, percent: c.percent_off || 0, amount: c.amount_off || 0, created: pc.created };
+    const c = coupons.get(cid(pc)) || (typeof pc.coupon === 'object' ? pc.coupon : {}) || {}, r = pc.restrictions || {}, m = pc.metadata || {};
+    const shipOnly = m.shiponly === '1';
+    return { id: pc.id, code: pc.code, active: pc.active, used: shipOnly ? parseInt(m.used || 0, 10) : pc.times_redeemed || 0, max: pc.max_redemptions || 0, ends: pc.expires_at || 0,
+      min: r.minimum_amount || 0, firstOnly: !!r.first_time_transaction, freeShip: m.freeship === '1', shipOnly,
+      percent: shipOnly ? 0 : c.percent_off || 0, amount: shipOnly ? 0 : c.amount_off || 0, created: pc.created };
   });
   return reply({ ok: true, codes });
 }
@@ -296,6 +359,14 @@ async function webhook(request, env) {
   const s = event.data.object;
   if (s.payment_status === 'unpaid') return new Response('waiting for payment', { status: 200 });
 
+  // Count a use of a free-shipping-only code (Stripe counts the others itself).
+  const sp = s.metadata && s.metadata.shiponly_promo;
+  if (sp && /^promo_[A-Za-z0-9]+$/.test(sp)) {
+    const g = await stripe(env, `promotion_codes/${sp}`);
+    if (g.ok) await stripe(env, `promotion_codes/${sp}`, { method: 'POST',
+      body: new URLSearchParams({ 'metadata[used]': String(parseInt((g.data.metadata || {}).used || 0, 10) + 1) }) });
+  }
+
   // Paid: email the order if email is set up. Stripe also emails the customer's
   // receipt and lists the order under Payments in the dashboard.
   if (env.RESEND_API_KEY && env.NOTIFY_EMAIL) {
@@ -307,7 +378,8 @@ async function webhook(request, env) {
     const sd = shipTo(s), a = sd.address || {}, cd = s.customer_details || {};
     const td = s.total_details || {};
     const lines = [
-      `New order ${orderNo(s.id)}: $${(s.amount_total / 100).toFixed(2)}` + (td.amount_tax ? ` (includes $${(td.amount_tax / 100).toFixed(2)} sales tax: set it aside)` : ''), '',
+      `New order ${orderNo(s.id)}: $${(s.amount_total / 100).toFixed(2)}` + (td.amount_tax ? ` (includes $${(td.amount_tax / 100).toFixed(2)} sales tax: set it aside)` : ''),
+      ...(s.metadata && s.metadata.code ? [`Code used: ${s.metadata.code}` + (td.amount_discount ? ` ($${(td.amount_discount / 100).toFixed(2)} off)` : '') + (sp ? ' (free shipping)' : '')] : []), '',
       ...(ninja.length ? ['ORDER IN NINJA POD (Admin > Orders > "Copy for Ninja" copies all of this):', ...ninja.map(fmt), ''] : []),
       ...(home.length ? ['MAKE IN-HOUSE:', ...home.map(fmt), ''] : []),
       'SHIP TO:', sd.name || cd.name || '',
