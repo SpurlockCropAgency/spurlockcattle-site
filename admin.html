@@ -459,7 +459,7 @@ const EDCSS = `
 [data-edit]:hover,[data-f]:hover{outline-color:rgba(226,64,127,.55)}
 [data-edit]:focus,[data-f]:focus{outline:2px solid #e2407f;background:rgba(255,255,255,.12)}
 [data-edit].scc-empty::before{content:attr(data-ph);opacity:.45}
-[data-edit].scc-empty{min-width:3em;display:inline-block}
+[data-edit].scc-empty{min-width:3em}
 p.opt:empty,p.opt.scc-empty{display:block;min-height:1.2em}
 p.opt.scc-empty::before{content:'+ Add text';opacity:.45;font-style:italic}
 img[data-img]{cursor:pointer;transition:outline-color .15s;outline:4px solid transparent;outline-offset:-4px}
@@ -494,6 +494,7 @@ function epath(el) {
 }
 const isRich = el => el.hasAttribute('data-rich');
 function show(el, v) {
+  if (v === undefined) return; // not set yet: keep the wording the page was built with
   v = v == null ? '' : String(v);
   el.classList.toggle('scc-empty', !v && (el.dataset.ph != null || el.classList.contains('opt')));
   if (el === edoc?.activeElement && el.isContentEditable) return;
@@ -604,7 +605,7 @@ new MutationObserver(() => { const fr = document.getElementById('eframe'); if (f
 function homeView() {
   if (!ord.list && !ord.loading && !ord.err) loadOrders(false).then(() => { if (tab === 'home') rerender() });
   const P = files.products.data?.products || [], C = root('content');
-  const L = ord.list || [], open = L.filter(o => o.status !== 'Delivered' && o.status !== 'Canceled');
+  const L = ord.list || [], open = L.filter(o => o.status === 'Order received' || o.status === 'Being made');
   const low = []; P.forEach(p => { const ks = Object.entries(p.stock || {}).filter(([, n]) => n <= 2); if (!ks.length) return;
     const out = ks.filter(([, n]) => n === 0).length; low.push(`${p.name}: ${ks.length} color/size${ks.length === 1 ? '' : 's'} at 2 or fewer${out ? `, ${out} sold out` : ''} (${ks.slice(0, 3).map(([k]) => k.replace('|', ' ')).join(', ')}${ks.length > 3 ? '…' : ''})`) });
   const calves = (C.cattle.listings || []).filter(l => !l.hidden && !/sold/i.test(l.status || '')).length;
