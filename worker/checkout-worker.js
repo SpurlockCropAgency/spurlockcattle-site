@@ -106,10 +106,8 @@ async function checkout(body, env, reply) {
     params.append(`${k}[price_data][product_data][name]`, `${p.name} - ${color.name} / ${size.name}`);
     params.append(`${k}[price_data][product_data][description]`, `Fulfill: ${p.fulfill}`);
     params.append(`${k}[price_data][product_data][images][0]`, `${SITE}/${color.img}`);
-    if (autoTax) {
-      params.append(`${k}[price_data][tax_behavior]`, 'exclusive');
-      params.append(`${k}[price_data][product_data][tax_code]`, p.taxCode || TAX_CODE);
-    }
+    params.append(`${k}[price_data][tax_behavior]`, 'exclusive');
+    params.append(`${k}[price_data][product_data][tax_code]`, p.taxCode || TAX_CODE);
     summary.push(`${qty}x ${p.name} | ${color.name} | ${size.name} | ${p.fulfill}`);
   }
 
@@ -128,11 +126,11 @@ async function checkout(body, env, reply) {
   params.append('shipping_options[0][shipping_rate_data][display_name]', freeShip ? 'Free shipping' : 'Standard shipping');
   params.append('shipping_options[0][shipping_rate_data][fixed_amount][amount]', shipCents);
   params.append('shipping_options[0][shipping_rate_data][fixed_amount][currency]', 'usd');
-  if (autoTax) {
-    params.append('shipping_options[0][shipping_rate_data][tax_behavior]', 'exclusive');
-    params.append('shipping_options[0][shipping_rate_data][tax_code]', 'txcd_92010001'); // shipping
-    params.append('automatic_tax[enabled]', 'true');
-  }
+  // Shipping is never taxed (Seth's choice, Dec 2026): Stripe's nontaxable code, even when Stripe Tax is
+  // switched on for the whole account. Products are taxed on top of the price where Stripe Tax applies.
+  params.append('shipping_options[0][shipping_rate_data][tax_behavior]', 'exclusive');
+  params.append('shipping_options[0][shipping_rate_data][tax_code]', 'txcd_00000000');
+  if (autoTax) params.append('automatic_tax[enabled]', 'true');
   params.append('phone_number_collection[enabled]', 'true');
   params.append('billing_address_collection', 'auto');
   const text = summary.join('\n');
