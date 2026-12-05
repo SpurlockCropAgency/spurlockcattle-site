@@ -191,7 +191,8 @@ async function adminOrders(body, env, reply) {
   const orders = r.data.data.filter(paid).map(s => {
     const sd = shipTo(s), a = sd.address || {}, cd = s.customer_details || {};
     return { id: s.id, no: orderNo(s.id), date: s.created, total: s.amount_total, name: sd.name || cd.name || '', email: cd.email || '',
-      place: [a.city, a.state].filter(Boolean).join(', '), items: itemsOf(s, true),
+      place: [a.city, a.state].filter(Boolean).join(', '), items: itemsOf(s, true), phone: cd.phone || '',
+      ship: { name: sd.name || cd.name || '', line1: a.line1 || '', line2: a.line2 || '', city: a.city || '', state: a.state || '', zip: a.postal_code || '' },
       status: STATUSES.includes(s.metadata && s.metadata.status) ? s.metadata.status : 'Order received', ...tracking(s.metadata) };
   });
   const last = r.data.data[r.data.data.length - 1];
@@ -255,20 +256,22 @@ async function webhook(request, env) {
   // Paid: email the order if email is set up. Stripe also emails the customer's
   // receipt and lists the order under Payments in the dashboard.
   if (env.RESEND_API_KEY && env.NOTIFY_EMAIL) {
-    const li = await stripe(env, `checkout/sessions/${s.id}/line_items?limit=100&expand[]=data.price.product`);
-    const rows = li.ok
-      ? li.data.data.map(l => `${l.quantity} x ${l.description}  (${(l.price && l.price.product && l.price.product.description) || ''})`)
-      : [(s.metadata && s.metadata.order) || ''];
-    const sd = (s.collected_information && s.collected_information.shipping_details) || s.shipping_details || {};
-    const a = sd.address || {};
-    const cd = s.customer_details || {};
+    // Grouped by who makes it, so the email is a to-do list: what to order in Ninja, what to press at home.
+    const items = itemsOf(s, true);
+    const fmt = i => `  - ${i.name} | ${i.color || ''} | Size ${i.size || ''}`;
+    const ninja = items.filter(i => /ninja/i.test(i.fulfill || '')), home = items.filter(i => !/ninja/i.test(i.fulfill || ''));
+    const rows = items.length ? items : [{ name: (s.metadata && s.metadata.order) || '' }];
+    const sd = shipTo(s), a = sd.address || {}, cd = s.customer_details || {};
+    const td = s.total_details || {};
     const lines = [
-      `New Spurlock Cattle Co. order ${orderNo(s.id)}: $${(s.amount_total / 100).toFixed(2)}`, '',
-      ...rows, '',
-      'Ship to:', sd.name || cd.name || '',
+      `New order ${orderNo(s.id)}: $${(s.amount_total / 100).toFixed(2)}` + (td.amount_tax ? ` (includes $${(td.amount_tax / 100).toFixed(2)} sales tax: set it aside)` : ''), '',
+      ...(ninja.length ? ['ORDER IN NINJA POD (Admin > Orders > "Copy for Ninja" copies all of this):', ...ninja.map(fmt), ''] : []),
+      ...(home.length ? ['MAKE IN-HOUSE:', ...home.map(fmt), ''] : []),
+      'SHIP TO:', sd.name || cd.name || '',
       [a.line1, a.line2].filter(Boolean).join(', '),
-      `${a.city || ''}, ${a.state || ''} ${a.postal_code || ''}`, '',
-      `Email: ${cd.email || ''}   Phone: ${cd.phone || ''}`,
+      `${a.city || ''}, ${a.state || ''} ${a.postal_code || ''}`,
+      `Phone: ${cd.phone || ''}   Email: ${cd.email || ''}`, '',
+      'When it ships: Admin > Orders > set Shipped + tracking: https://spurlockcattle.com/admin.html',
       `Stripe: https://dashboard.stripe.com/payments/${s.payment_intent || ''}`,
     ];
     await fetch('https://api.resend.com/emails', {
@@ -277,7 +280,7 @@ async function webhook(request, env) {
       body: JSON.stringify({
         from: env.FROM_EMAIL || 'Spurlock Cattle Co. <onboarding@resend.dev>',
         to: [env.NOTIFY_EMAIL],
-        subject: `New order $${(s.amount_total / 100).toFixed(2)}: ${rows.length} item${rows.length > 1 ? 's' : ''}`,
+        subject: `New order ${orderNo(s.id)}: ${[ninja.length ? ninja.length + ' Ninja' : '', home.length ? home.length + ' in-house' : ''].filter(Boolean).join(' + ') || rows.length + ' item(s)'} · $${(s.amount_total / 100).toFixed(2)}`,
         text: lines.join('\n'),
       }),
     });

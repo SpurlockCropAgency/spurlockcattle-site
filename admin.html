@@ -544,6 +544,8 @@ function orderCard(o) {
   return `<div class="row ocard" data-oid="${E(o.id)}">
    <div class="ohead"><div><strong>${E(o.no)}</strong> · ${E(day)} · $${(o.total / 100).toFixed(2)}<div class="muted">${E(o.name)}${o.place ? ' · ' + E(o.place) : ''}${o.email ? ' · ' + E(o.email) : ''}</div></div><span class="opill s${STAT.indexOf(o.status)}">${E(o.status)}</span></div>
    <ul class="oitems">${(o.items || []).map(i => `<li>${E(i.name)}${i.color ? ' · ' + E(i.color) : ''}${i.size ? ' · ' + E(i.size) : ''}${i.fulfill ? ` <span class="muted">(${E(i.fulfill)})</span>` : ''}</li>`).join('')}</ul>
+   ${o.ship ? `<div class="muted" style="margin:-2px 0 8px">Ship to: ${E([o.ship.name, o.ship.line1, o.ship.line2, [o.ship.city, o.ship.state].filter(Boolean).join(', ') + ' ' + o.ship.zip].filter(s => s && s.trim()).join(' · '))}${o.phone ? ' · ' + E(o.phone) : ''}</div>` : ''}
+   ${o.ship ? `<div class="ctl" style="margin:0 0 10px;gap:8px;flex-wrap:wrap">${(o.items || []).some(isNinja) ? `<button class="btn sm" data-ocopy="ninja" data-cid="${E(o.id)}">Copy for Ninja</button>` : ''}<button class="btn sm" data-ocopy="addr" data-cid="${E(o.id)}">Copy address</button><span class="muted" data-ocopied="${E(o.id)}"></span></div>` : ''}
    <div class="ogrid">
     <label>Status<select data-of="status">${STAT.map(s => `<option${s === st ? ' selected' : ''}>${s}</option>`).join('')}</select></label>
     <label>Carrier<select data-of="carrier"><option value="">None</option>${['USPS', 'UPS', 'FedEx', 'Other'].map(c => `<option${c === ca ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
@@ -553,6 +555,11 @@ function orderCard(o) {
    ${n ? `<div class="msg ${n.ok ? 'ok' : 'err'}" style="margin:10px 0 0">${E(n.text)}</div>` : ''}
   </div>`;
 }
+// Copy buttons: everything Ninja's manual order form asks for, so nothing gets retyped.
+const isNinja = i => /ninja/i.test(i.fulfill || '');
+function shipText(o) { const s = o.ship || {}; return [s.name, s.line1, s.line2, `${s.city}, ${s.state} ${s.zip}`, o.phone ? 'Phone: ' + o.phone : '', o.email ? 'Email: ' + o.email : ''].filter(x => x && x.trim() && x.trim() !== ',').join('\n') }
+function ninjaText(o) { return [`Order ${o.no}`, '', 'Items:', ...(o.items || []).filter(isNinja).map(i => `- ${i.name.replace(/^\s*(\d+)x\s*/, '$1 x ')} | Color: ${i.color || ''} | Size: ${i.size || ''}`), '', 'Ship to:', shipText(o)].join('\n') }
+async function copyText(txt) { try { await navigator.clipboard.writeText(txt); return true } catch (e) { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok } }
 function ordersView() {
   const L = ord.list || [], open = o => o.status !== 'Delivered' && o.status !== 'Canceled';
   const shown = ord.filter === 'open' ? L.filter(open) : L;
@@ -575,6 +582,10 @@ app.addEventListener('click', async e => {
   if (t.dataset.ofilter) { ord.filter = t.dataset.ofilter; return rerender() }
   if (t.id === 'oreload') return loadOrders(false);
   if (t.id === 'omore') return loadOrders(true);
+  if (t.dataset.ocopy) { const o = (ord.list || []).find(x => x.id === t.dataset.cid); if (!o) return;
+    const ok = await copyText(t.dataset.ocopy === 'ninja' ? ninjaText(o) : shipText(o));
+    const m = app.querySelector(`[data-ocopied="${CSS.escape(o.id)}"]`); if (m) m.textContent = ok ? (t.dataset.ocopy === 'ninja' ? 'Copied. Paste it into your Ninja order.' : 'Address copied.') : 'Could not copy. Select the text above instead.';
+    return }
   if (!t.dataset.osave) return;
   const o = (ord.list || []).find(x => x.id === t.dataset.osave); if (!o) return;
   const body = {id: o.id, status: oval(o, 'status'), carrier: oval(o, 'carrier'), tracking: String(oval(o, 'tracking')).trim(), notify: !!oval(o, 'notify')};
