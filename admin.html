@@ -124,6 +124,23 @@ tr.pdet>td{background:#f7efdc!important;padding:4px 14px 18px}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--soft);margin-top:8px}
 .fillw{display:flex;gap:6px;align-items:center;font-size:14px}
 .fillw input{width:64px!important;min-height:36px;padding:4px;text-align:center}
+main.full{max-width:none;padding:0 0 90px}
+main.full>.msg{margin:10px 16px}
+.ebar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 16px;background:#fff;border-bottom:2px solid var(--black)}
+.ebar-pg{display:flex;gap:8px;align-items:center;font-weight:700}.ebar-pg select{width:auto;min-height:40px}
+.ehint{color:var(--soft);font-size:14px;flex:1 1 240px}
+.seg{display:flex;border:2px solid var(--black);border-radius:10px;overflow:hidden}
+.seg button{min-height:38px;padding:0 14px;border:0;background:#fff;font-weight:700;cursor:pointer}.seg button[aria-pressed=true]{background:var(--black);color:var(--bg)}
+.estage{height:calc(100vh - 190px);min-height:480px;background:#cfc6b4;display:flex;justify-content:center}
+.estage iframe{width:100%;height:100%;border:0;background:#fff}
+.estage.phone{padding:16px 0}.estage.phone iframe{width:390px;border:10px solid var(--black);border-radius:28px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{display:grid;gap:2px;text-align:left;padding:14px;border:2px solid var(--black);border-radius:12px;background:#fff;cursor:pointer}
+.stat b{font:900 34px/1 Rokkitt,Georgia,serif}.stat span{color:var(--soft);font-weight:600}
+.qa{display:flex;flex-wrap:wrap;gap:8px}.qa a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.dform{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px;align-items:end}
+.dcode{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.dname{font:900 22px/1.1 Rokkitt,Georgia,serif;letter-spacing:.04em}
 @media(max-width:700px){.pd2{grid-template-columns:1fr}.sheet td.nm{min-width:200px}}
 @media(max-width:600px){.row.inline{grid-template-columns:minmax(0,1fr) auto}.top img{height:32px}}
 </style>
@@ -138,7 +155,7 @@ const app = document.getElementById('app');
 const E = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token = ''; try { token = localStorage.getItem('scc-admin-token') || '' } catch (e) {}
 const files = {content: {path: 'content.json'}, products: {path: 'products.json'}};
-let tab = 'cattle', flash = null, pendingPreviews = {};
+let tab = 'home', flash = null, pendingPreviews = {};
 
 // ---------- GitHub ----------
 async function gh(url, opts = {}) {
@@ -199,24 +216,14 @@ const SCHEMA = {
           {k: 'photo', t: 'image', label: 'Photo'}, {k: 'hidden', t: 'check', label: 'Hide this listing from the website'},
           {k: 'details', t: 'rows', inline: true, label: 'Details', add: 'Add a detail', blank: () => ({label: '', value: ''}), fields: [T('label', 'Label'), T('value', 'Value')]}]},
       A('note', 'Note under the list', linkHint)]}]},
-  farm: {file: 'content', sections: [
-    {title: 'Top of the page', fields: [T('announcement', 'Top bar message (optional)', 'Shows in the black bar at the very top, e.g. "New calves available!" Leave empty to show "Family owned & operated · Marysville, Ohio". ' + linkHint)]},
-    {title: 'Hero (first thing visitors see)', base: 'hero', fields: [T('eyebrow', 'Small line above the headline'), T('title', 'Headline'), A('text', 'Description', 'Say what you sell and where. This helps Google too.'), {k: 'photo', t: 'image', label: 'Hero photo', hint: 'A wide, sharp photo of your cattle works best.'}]},
-    {title: 'Trust strip', fields: [{k: 'trust', t: 'list', label: 'Short phrases under the hero', add: 'Add a phrase', item: {t: 'text'}}]},
-    {title: 'Our Farm', base: 'about', fields: [T('title', 'Heading'), {k: 'paragraphs', t: 'list', label: 'Paragraphs', add: 'Add a paragraph', item: {t: 'textarea'}, hint: linkHint},
-      {k: 'facts', t: 'rows', inline: true, label: 'Quick facts', add: 'Add a fact', blank: () => ({label: '', value: ''}), fields: [T('label', 'Label'), T('value', 'Value')]},
-      T('motto', 'Black box heading'), T('mottoNote', 'Black box text')]},
-    {title: 'Cattle section', base: 'cattle', fields: [A('intro', 'Intro text', linkHint),
-      {k: 'types', t: 'rows', label: 'What we raise (cards)', add: 'Add a card', blank: () => ({title: '', text: ''}), summary: r => [r.title || 'New card'], fields: [T('title', 'Title'), A('text', 'Text')]}]},
-    {title: 'Show ring', base: 'show', fields: [T('title', 'Heading'), {k: 'paragraphs', t: 'list', label: 'Paragraphs', add: 'Add a paragraph', item: {t: 'textarea'}, hint: 'Put your newest show results in the first paragraph.'},
-      {k: 'seasons', t: 'rows', inline: true, label: 'A year on the farm', add: 'Add a season', blank: () => ({when: '', text: ''}), fields: [T('when', 'Season'), T('text', 'Text')]}]},
-    {title: 'Barn photo banner', fields: [T('bandText', 'Words on the barn photo')]},
-    {title: 'Store section on the home page', base: 'store', fields: [A('intro', 'Intro text'),
-      {k: 'featured', t: 'rows', label: 'Featured products (4 look best)', add: 'Add a featured product', summary: r => [r.title || 'New item'], blank: () => ({product: '', title: '', text: '', photo: ''}),
-        fields: [{k: 'product', t: 'product', label: 'Links to product'}, T('title', 'Title'), A('text', 'Text'), {k: 'photo', t: 'image', label: 'Photo', hint: 'Leave empty to use the product photo.'}]}]},
-    {title: 'Shipping & returns policy', base: 'policies', fields: [A('shipping', 'Shipping note', 'Shown on every product page and the policies page. The rate itself is set on the Shipping tab.'), A('returns', 'Returns policy')]},
+  settings: {file: 'content', sections: [
+    {title: 'Featured products on the home page', base: 'store', fields: [
+      {k: 'featured', t: 'rows', label: 'Pick up to 4 products. Their words and photos can also be changed by clicking them in Edit website.', add: 'Add a featured product', summary: r => [r.title || (files.products.data?.products.find(p => p.id === r.product) || {}).name || 'New item'], blank: () => ({product: '', title: '', text: '', photo: ''}),
+        fields: [{k: 'product', t: 'product', label: 'Product'}, T('title', 'Title', 'Leave empty to use the product name.'), A('text', 'Text'), {k: 'photo', t: 'image', label: 'Photo', hint: 'Leave empty to use the product photo.'}]}]},
+    {title: 'Social links', base: 'contact', fields: [T('facebook', 'Facebook link'), T('instagram', 'Instagram link', 'Full address, like https://www.instagram.com/yourname/. Leave empty to hide.')]},
+    {title: 'Shipping', file: 'products', base: 'shipping', fields: [{k: 'flatRate', t: 'number', label: 'Flat shipping rate ($)'}, {k: 'freeOver', t: 'number', label: 'Free shipping when the order is at least ($)', hint: 'Set to 0 to never give free shipping.'}, {k: 'makeDays', t: 'text', label: 'Time to make an order', hint: 'Shown on the shop, product pages, cart, checkout and policies, e.g. 7 to 10 business days. Leave empty to hide.'}, {k: 'autoTax', t: 'check', label: 'Charge sales tax at checkout (Stripe Tax)', hint: 'Stripe Tax is currently on for the whole Stripe account, so tax is charged on Louisiana orders either way. Shipping is never taxed.'}]},
     {title: 'Tracking & Google', base: 'tracking', fields: [T('ga4', 'Google Analytics 4 ID', 'Looks like G-XXXXXXX. Leave empty to turn off.'), T('metaPixel', 'Facebook (Meta) Pixel ID', 'Numbers only. Leave empty to turn off.'), T('googleVerification', 'Google Search Console verification code', 'Only the code part of the HTML tag Google gives you.')]},
-    {title: 'Contact', base: 'contact', fields: [A('intro', 'Intro text'), T('address1', 'Address line 1'), T('address2', 'Address line 2'), T('phone', 'Phone'), T('email', 'Email', 'Contact form messages go here.'), T('facebook', 'Facebook link'), T('instagram', 'Instagram link', 'Full address, like https://www.instagram.com/yourname/. Leave empty to hide.'), T('note', 'Small note')]}]},
+    {title: 'Checkout helper', file: 'products', fields: [T('checkoutUrl', 'Checkout helper address', 'Your Cloudflare Worker address, ending in .workers.dev. Leave empty and the Check out button tells shoppers to message you instead.')]}]},
   products: {file: 'products', sections: [
     {title: 'Store products', fields: [
       {k: 'products', t: 'rows', label: '', add: 'Add a new product', newProduct: true, summary: r => [r.name || 'New product', r.category, r.hidden ? 'hidden' : '', '$' + (r.sizes && r.sizes.length ? Math.min(...r.sizes.map(s => +s.price || 0)).toFixed(2) : '0.00')],
@@ -227,11 +234,8 @@ const SCHEMA = {
           {k: 'sizes', t: 'rows', inline: true, label: 'Sizes and prices', add: 'Add a size', blank: () => ({name: '', price: 0}), fields: [T('name', 'Size'), {k: 'price', t: 'number', label: 'Price ($)'}]},
           A('details', 'Product details', 'Shirt brand, fabric and fit, e.g. Comfort Colors 1717, 100% cotton.'),
           {k: 'colors', t: 'rows', label: 'Colors and photos', add: 'Add a color', summary: r => [r.name || 'New color'], blank: () => ({name: '', img: ''}), fields: [T('name', 'Color name'), {k: 'img', t: 'image', label: 'Photo'}]}]}]}]},
-  shipping: {file: 'products', sections: [
-    {title: 'Shipping', base: 'shipping', fields: [{k: 'flatRate', t: 'number', label: 'Flat shipping rate ($)'}, {k: 'freeOver', t: 'number', label: 'Free shipping when the order is at least ($)', hint: 'Set to 0 to never give free shipping.'}, {k: 'makeDays', t: 'text', label: 'Time to make an order', hint: 'Shown on the shop, product pages, cart, checkout and policies, e.g. 7 to 10 business days. Leave empty to hide.'}, {k: 'autoTax', t: 'check', label: 'Charge sales tax at checkout (Stripe Tax)', hint: 'Turn on only after Stripe Tax is set up with your Louisiana registration. Tax is added on top of the price.'}]},
-    {title: 'Checkout', fields: [T('checkoutUrl', 'Checkout helper address', 'Your Cloudflare Worker address, ending in .workers.dev. Leave empty and the Check out button tells shoppers to message you instead.')]}]},
 };
-const TABS = [['cattle', 'Cattle for sale'], ['products', 'Store products'], ['orders', 'Orders'], ['farm', 'Farm page'], ['shipping', 'Shipping & checkout'], ['help', 'Help']];
+const TABS = [['home', 'Home'], ['site', 'Edit website'], ['cattle', 'Cattle'], ['products', 'Products'], ['orders', 'Orders'], ['discounts', 'Discounts'], ['settings', 'Settings'], ['help', 'Help']];
 
 // ---------- store products sheet (one row per product, opens to sizes, colors and stock) ----------
 const PLUS = /^[2-6]XL$/i;
@@ -384,16 +388,21 @@ function render() {
   if (tab === 'help') body = HELP;
   else if (tab === 'products') body = productsSheet();
   else if (tab === 'orders') body = ordersView();
+  else if (tab === 'home') body = homeView();
+  else if (tab === 'discounts') body = discountsView();
+  else if (tab === 'site') body = siteView();
   else { const s = SCHEMA[tab];
-    body = s.sections.map(sec => `<section class="sec">${sec.title ? `<h2>${E(sec.title)}</h2>` : ''}${sec.fields.map(d => field(d, (sec.base ? sec.base + '.' : '') + d.k, s.file)).join('')}</section>`).join('') }
+    body = s.sections.map(sec => `<section class="sec">${sec.title ? `<h2>${E(sec.title)}</h2>` : ''}${sec.fields.map(d => field(d, (sec.base ? sec.base + '.' : '') + d.k, sec.file || s.file)).join('')}</section>`).join('') }
   const cats = [...new Set((files.products.data?.products || []).map(p => p.category))];
+  if (tab === 'site' && document.getElementById('eframe') && !render.force) { refreshSavebar(); return }
+  render.force = false;
   app.innerHTML = `<div class="top"><img src="images/brand/logo-badge-cream.png" alt="Spurlock Cattle Co."><strong>Website admin</strong><span class="sp"></span>
       <a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit;background:transparent;border-color:var(--bg);color:var(--bg)" href="/" target="_blank">View site</a>
       <button class="btn sm" id="logout" style="background:transparent;border-color:var(--bg);color:var(--bg)">Log out</button></div>
     <nav class="tabs" role="tablist">${TABS.map(([k, l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === tab}">${l}</button>`).join('')}</nav>
-    <main${tab === 'products' ? ' class="wide"' : ''}>${flash ? `<div class="msg ${flash.ok ? 'ok' : 'err'}" role="status">${E(flash.text)}</div>` : ''}${body}</main>
+    <main${tab === 'products' ? ' class="wide"' : tab === 'site' ? ' class="full"' : ''}>${flash ? `<div class="msg ${flash.ok ? 'ok' : 'err'}" role="status">${E(flash.text)}</div>` : ''}${body}</main>
     <datalist id="cats">${cats.map(c => `<option value="${E(c)}">`).join('')}</datalist>
-    <div class="savebar${anyDirty ? ' on' : ''}" id="savebar"><span>You have unsaved changes.</span><button class="btn pink" id="save">Save and publish</button><button class="btn" id="undo" style="background:transparent;color:var(--bg);border-color:var(--bg)">Undo changes</button></div>`;
+    <div class="savebar${anyDirty ? ' on' : ''}" id="savebar"><span>You have changes that aren't on the website yet.</span><button class="btn pink" id="save">Save and publish</button><button class="btn" id="undo" style="background:transparent;color:var(--bg);border-color:var(--bg)">Undo changes</button></div>`;
 }
 function refreshSavebar() { const on = dirty('content') || dirty('products'); document.getElementById('savebar')?.classList.toggle('on', on) }
 function rerender() { const y = scrollY; document.querySelectorAll('details[data-row]').forEach(d => d.open ? openRows.add(d.dataset.row) : openRows.delete(d.dataset.row)); render(); scrollTo(0, y) }
@@ -416,6 +425,8 @@ function renderLogin(err) {
 }
 
 const HELP = `<section class="sec"><h2>How this works</h2>
+ <p><strong>Edit website:</strong> you see your real pages. Click any words and type. Click a photo to swap it. Point at a home page section to move it up, down, or hide it. Use <em>+ Add another</em> and the red ✕ for lists like the trust strip, facts and paragraphs. Pick other pages at the top, and tap <em>Phone</em> to check how it looks on a phone. Nothing goes live until you tap <strong>Save and publish</strong>.</p>
+ <p><strong>Discounts:</strong> make a code (like FAIR20), choose % or $ off, and optionally a minimum order, a use limit, an end date or first orders only. Customers type it on the payment page. Pause a code any time.</p>
  <p><strong>Save and publish</strong> puts your changes on spurlockcattle.com. They show up in about 1–2 minutes. Refresh the site to see them.</p><p><strong>Every product and every calf gets its own page</strong> (like spurlockcattle.com/shop/hat/). Use those links in Facebook posts and ads so people land right on the item.</p>
  <p><strong>Cattle for sale:</strong> add an animal, upload a photo, and set the status. Mark it <em>Sold</em> to show a pink Sold tag, or tick <em>Hide</em> to take it off the site.</p>
  <p><strong>Store products:</strong> every product is one row. Change the name, type, price and who makes it right in the row. Tap ▸ to open sizes, colors, photos and stock. <em>Copy</em> makes a new product with the same sizes, prices and colors. Untick <em>On site</em> to take something off without deleting it.</p>
@@ -424,6 +435,239 @@ const HELP = `<section class="sec"><h2>How this works</h2>
  <p><strong>Who makes it:</strong> every order shows <em>Ninja POD</em> or <em>In-house</em> for each item so you know who fills it.</p>
  <p><strong>Links in text:</strong> type <code>[Facebook](https://facebook.com/SpurlockCattleCo)</code> to make the word Facebook a link.</p>
  <p><strong>Made a mistake after saving?</strong> Every save is kept in GitHub's history, so ask Claude to roll it back.</p></section>`;
+
+// ---------- Edit website: the real page with click-to-edit text, photos and sections ----------
+// The pages carry markers from tools/build.py (data-edit, data-img, data-list/data-item/data-f, data-section).
+// Changes go into content.json like the old forms did; "Save and publish" puts them live.
+const EPAGES = [['/', 'Home page'], ['/cattle/', 'Cattle page'], ['/shop/', 'Shop page'], ['/policies/', 'Shipping & returns']];
+const HS = ['hero', 'trust', 'cattle', 'apparel', 'show', 'farm', 'contact'];
+let epage = '/', eview = 'desk', edoc = null;
+const richJS = v => E(v).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
+function homeOrder() { const C = root('content'), a = (Array.isArray(C.homeSections) ? C.homeSections : []).filter(x => x && HS.includes(x.id));
+  return a.concat(HS.filter(id => !a.some(x => x.id === id)).map(id => ({id, hidden: false}))) }
+function siteView() {
+  return `<div class="ebar">
+   <label class="ebar-pg">Page <select id="epage">${EPAGES.map(([u, n]) => `<option value="${u}"${u === epage ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+   <div class="seg" role="group" aria-label="Preview size"><button data-eview="desk" aria-pressed="${eview === 'desk'}">Computer</button><button data-eview="phone" aria-pressed="${eview === 'phone'}">Phone</button></div>
+   <span class="ehint">Click any words to type over them. Click a photo to change it. Point at a section to move or hide it.</span>
+   <a class="btn sm" href="${epage}" target="_blank" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Open live page</a></div>
+  <div class="estage ${eview}"><iframe id="eframe" src="${epage}?editor=${Date.now()}" title="Website editor"></iframe></div>
+  <input type="file" id="eimg" accept="image/*" hidden>`;
+}
+const EDCSS = `
+[data-edit],[data-f]{outline:2px dashed transparent;outline-offset:3px;border-radius:3px;cursor:text;transition:outline-color .15s}
+[data-edit]:hover,[data-f]:hover{outline-color:rgba(226,64,127,.55)}
+[data-edit]:focus,[data-f]:focus{outline:2px solid #e2407f;background:rgba(255,255,255,.12)}
+[data-edit].scc-empty::before{content:attr(data-ph);opacity:.45}
+[data-edit].scc-empty{min-width:3em;display:inline-block}
+p.opt:empty,p.opt.scc-empty{display:block;min-height:1.2em}
+p.opt.scc-empty::before{content:'+ Add text';opacity:.45;font-style:italic}
+img[data-img]{cursor:pointer;transition:outline-color .15s;outline:4px solid transparent;outline-offset:-4px}
+img[data-img]:hover{outline-color:#e2407f}
+[data-section]{position:relative}
+[data-section][hidden]{display:block!important}
+[data-section].scc-hid>*:not(.scc-ui){opacity:.3}
+.scc-ui{font:700 13px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.scc-bar{position:absolute;top:10px;right:10px;z-index:50;display:flex;gap:4px;align-items:center;background:#141210;color:#f4eddc;padding:5px;border-radius:10px;opacity:0;transition:opacity .15s;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+[data-section]:hover>.scc-bar,.scc-bar:focus-within,[data-section].scc-hid>.scc-bar{opacity:1}
+.scc-bar b{padding:0 8px}
+.scc-bar button,.scc-add,.scc-x,.scc-note button{font:700 13px/1 system-ui,sans-serif;border:0;border-radius:7px;padding:8px 10px;cursor:pointer;background:#f4eddc;color:#141210}
+.scc-bar button:disabled{opacity:.35;cursor:default}
+.scc-hidtag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:49;background:#e2407f;color:#fff;padding:10px 16px;border-radius:99px}
+[data-item]{position:relative}
+.scc-x::after{content:'✕'}
+.scc-x{position:absolute;top:-10px;right:-10px;z-index:40;width:26px;height:26px;padding:0;border-radius:50%;background:#b3261e;color:#fff;opacity:0;transition:opacity .15s}
+[data-item]:hover>.scc-x{opacity:1}
+.scc-add{display:inline-block;margin:10px 0;background:transparent;border:2px dashed #e2407f;color:#e2407f}
+.dark .scc-add{color:#ff8fb8;border-color:#ff8fb8}
+[data-note]{position:relative}
+.scc-note{position:absolute;inset:0;z-index:45;display:grid;place-items:center;background:rgba(20,18,16,.0);transition:background .15s}
+.scc-note:hover{background:rgba(20,18,16,.55)}
+.scc-note span{opacity:0;background:#141210;color:#f4eddc;padding:12px 16px;border-radius:12px;display:flex;gap:10px;align-items:center;transition:opacity .15s}
+.scc-note:hover span{opacity:1}
+`;
+function epath(el) {
+  if (el.dataset.edit) return el.dataset.edit;
+  const item = el.hasAttribute('data-item') ? el : el.closest('[data-item]'), list = item.parentElement.closest('[data-list]');
+  const i = [...list.children].filter(c => c.hasAttribute('data-item')).indexOf(item), f = el.dataset.f;
+  return list.dataset.list + '.' + i + (f ? '.' + f : '');
+}
+const isRich = el => el.hasAttribute('data-rich');
+function show(el, v) {
+  v = v == null ? '' : String(v);
+  el.classList.toggle('scc-empty', !v && (el.dataset.ph != null || el.classList.contains('opt')));
+  if (el === edoc?.activeElement && el.isContentEditable) return;
+  const ui = [...el.querySelectorAll(':scope > .scc-ui')];
+  if (!v && el.dataset.ph != null) el.textContent = ''; else if (isRich(el)) el.innerHTML = richJS(v); else el.textContent = v;
+  ui.forEach(u => el.appendChild(u));
+}
+show.raw = (el, v) => { const ui = [...el.querySelectorAll(':scope > .scc-ui')]; el.textContent = v; ui.forEach(u => el.appendChild(u)) };
+// The words typed into a spot, leaving out the editor's own buttons.
+function typed(el) { const c = el.cloneNode(true); c.querySelectorAll('.scc-ui').forEach(x => x.remove()); return el.contentEditable === 'plaintext-only' ? c.textContent : el.innerText }
+function hydrate(d) {
+  const C = root('content');
+  const secs = [...d.querySelectorAll('[data-section]')];
+  if (secs.length) { const par = secs[0].parentNode;
+    homeOrder().forEach(s => { const el = d.querySelector(`[data-section="${s.id}"]`); if (!el) return; par.appendChild(el); el.hidden = false; el.classList.toggle('scc-hid', !!s.hidden) });
+    const foot = par.querySelector(':scope > :not([data-section])'); }
+  d.querySelectorAll('[data-list]').forEach(list => {
+    const arr = get(C, list.dataset.list) || [], items = () => [...list.children].filter(c => c.hasAttribute('data-item'));
+    if (!list._tpl && items()[0]) { list._tpl = items()[0].cloneNode(true); list._tpl.querySelectorAll('.scc-ui').forEach(x => x.remove()) }
+    while (items().length > arr.length) items().pop().remove();
+    while (items().length < arr.length && list._tpl) { const n = list._tpl.cloneNode(true); n.classList.remove('lede'); n.style.marginTop = '0'; list.appendChild(n) }
+  });
+  d.querySelectorAll('[data-edit],[data-f]').forEach(el => show(el, get(C, epath(el))));
+  d.querySelectorAll('img[data-img]').forEach(el => { const p = get(C, el.dataset.img); if (p) el.src = pendingPreviews[p] || '/' + p; else if (el.dataset.fallback) el.src = el.dataset.fallback });
+  decorate(d);
+}
+function decorate(d) {
+  d.querySelectorAll('.scc-ui').forEach(x => x.remove());
+  d.querySelectorAll('[data-edit],[data-f]').forEach(el => {
+    if (el.isContentEditable) return;
+    el.contentEditable = 'plaintext-only'; if (el.contentEditable !== 'plaintext-only') el.contentEditable = 'true';
+    el.spellcheck = true;
+  });
+  const order = homeOrder();
+  d.querySelectorAll('[data-section]').forEach(el => {
+    const i = order.findIndex(s => s.id === el.dataset.section), s = order[i];
+    const bar = d.createElement('div'); bar.className = 'scc-ui scc-bar';
+    bar.innerHTML = `<b>${E(el.dataset.name)}</b><button data-smove="-1"${i === 0 ? ' disabled' : ''} title="Move up">↑ Up</button><button data-smove="1"${i === order.length - 1 ? ' disabled' : ''} title="Move down">↓ Down</button><button data-shide>${s.hidden ? 'Show on site' : 'Hide'}</button>`;
+    el.prepend(bar);
+    if (s.hidden) { const t = d.createElement('div'); t.className = 'scc-ui scc-hidtag'; t.textContent = 'Hidden from visitors'; el.appendChild(t) }
+  });
+  d.querySelectorAll('[data-list]').forEach(list => {
+    [...list.children].filter(c => c.hasAttribute('data-item')).forEach(it => { const x = d.createElement('button'); x.className = 'scc-ui scc-x'; x.title = 'Remove'; x.contentEditable = 'false'; x.setAttribute('aria-label', 'Remove'); x.dataset.lrem = ''; it.appendChild(x) });
+    const add = d.createElement('button'); add.className = 'scc-ui scc-add'; add.dataset.ladd = list.dataset.list; add.textContent = '+ Add another';
+    list.after(add);
+  });
+  d.querySelectorAll('[data-note]').forEach(el => { const n = d.createElement('div'); n.className = 'scc-ui scc-note'; n.innerHTML = `<span>${E(el.dataset.note)} <button data-gocattle>Open Cattle</button></span>`; el.appendChild(n) });
+}
+function setupEditor(fr) {
+  let d; try { d = fr.contentDocument } catch (e) { d = null }
+  if (!d || !d.body) return;
+  edoc = d;
+  const st = d.createElement('style'); st.textContent = EDCSS; d.head.appendChild(st);
+  d.querySelectorAll('dialog[open]').forEach(x => x.close());
+  hydrate(d);
+  // Keep the editor on this page: links and forms don't navigate while editing.
+  d.addEventListener('click', ev => {
+    const ui = ev.target.closest('.scc-ui');
+    if (ev.target.closest('a') && !ui) ev.preventDefault();
+    if (!ui) { const im = ev.target.closest('img[data-img]'); if (im) { ev.preventDefault(); ev.stopPropagation(); pickImage(im) } return }
+    ev.preventDefault(); ev.stopPropagation();
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.gocattle != null) { tab = 'cattle'; render(); scrollTo(0, 0); return }
+    if (b.dataset.smove || b.dataset.shide != null) {
+      const C = root('content'), order = homeOrder().map(s => ({...s})), id = b.closest('[data-section]').dataset.section, i = order.findIndex(s => s.id === id);
+      if (b.dataset.shide != null) order[i].hidden = !order[i].hidden;
+      else { const j = i + +b.dataset.smove; if (j < 0 || j >= order.length) return; [order[i], order[j]] = [order[j], order[i]] }
+      C.homeSections = order; hydrate(d); refreshSavebar();
+      if (b.dataset.smove) d.querySelector(`[data-section="${id}"]`).scrollIntoView({block: 'center', behavior: 'smooth'}); return }
+    if (b.dataset.ladd) { const arr = get(root('content'), b.dataset.ladd); const list = b.previousElementSibling;
+      const fs = list._tpl ? [...list._tpl.querySelectorAll('[data-f]')].concat(list._tpl.hasAttribute('data-f') ? [list._tpl] : []).map(x => x.dataset.f) : [''];
+      arr.push(fs.length === 1 && fs[0] === '' ? '' : Object.fromEntries(fs.map(f => [f, ''])));
+      hydrate(d); refreshSavebar();
+      const items = [...list.children].filter(c => c.hasAttribute('data-item')), last = items[items.length - 1];
+      const target = last && (last.hasAttribute('data-f') ? last : last.querySelector('[data-f]')); if (target) target.focus(); return }
+    if (b.dataset.lrem != null) { const item = b.closest('[data-item]'), list = item.parentElement.closest('[data-list]');
+      const arr = get(root('content'), list.dataset.list), i = [...list.children].filter(c => c.hasAttribute('data-item')).indexOf(item);
+      if (arr.length <= 1) return alertBox('Keep at least one', 'This spot needs at least one item. Change its words instead, or hide the whole section.');
+      confirmBox('Remove this item?', 'It comes off the site when you publish. Until then, Undo changes brings it back.').then(ok => { if (ok) { arr.splice(i, 1); hydrate(d); refreshSavebar() } }); return }
+  }, true);
+  d.addEventListener('submit', ev => ev.preventDefault(), true);
+  d.addEventListener('focusin', ev => { const el = ev.target; if (!el.isContentEditable || !(el.dataset.edit || el.dataset.f != null)) return;
+    el.classList.remove('scc-empty'); if (isRich(el)) show.raw(el, get(root('content'), epath(el)) || '') });
+  d.addEventListener('focusout', ev => { const el = ev.target; if (el.dataset.edit || el.dataset.f != null) { setTimeout(() => show(el, get(root('content'), epath(el))), 0) } });
+  d.addEventListener('keydown', ev => { const el = ev.target; if (!el.isContentEditable) return;
+    if (ev.key === 'Escape' || (ev.key === 'Enter' && !isRich(el))) { ev.preventDefault(); el.blur() } });
+  d.addEventListener('input', ev => { const el = ev.target; if (!(el.dataset.edit || el.dataset.f != null)) return;
+    let v = typed(el).replace(/ /g, ' ').replace(/\n+$/, ''); if (!isRich(el)) v = v.replace(/\s*\n\s*/g, ' ');
+    set(root('content'), epath(el), v); refreshSavebar() });
+}
+function pickImage(im) {
+  const inp = document.getElementById('eimg'); inp.value = '';
+  inp.onchange = async () => { const f = inp.files[0]; if (!f) return; im.style.opacity = '.4';
+    try { const path = await uploadImage(f); set(root('content'), im.dataset.img, path); im.src = pendingPreviews[path]; im.closest('.img')?.classList.remove('contain'); refreshSavebar() }
+    catch (err) { alertBox('Photo upload failed', err.message) }
+    im.style.opacity = '' };
+  inp.click();
+}
+function alertBox(title, text) { const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div role="dialog" aria-modal="true"><h3>${E(title)}</h3><p class="muted">${E(text)}</p><div class="ctl"><button class="btn dark">OK</button></div></div>`;
+  document.body.appendChild(m); m.querySelector('button').focus(); m.addEventListener('click', e => { if (e.target.closest('button')) m.remove() }) }
+app.addEventListener('change', e => { if (e.target.id === 'epage') { epage = e.target.value; render.force = true; render() } });
+app.addEventListener('click', e => { const b = e.target.closest('[data-eview]'); if (!b) return; eview = b.dataset.eview;
+  document.querySelector('.estage').className = 'estage ' + eview; document.querySelectorAll('[data-eview]').forEach(x => x.setAttribute('aria-pressed', x === b)) });
+new MutationObserver(() => { const fr = document.getElementById('eframe'); if (fr && !fr._wired) { fr._wired = true; fr.addEventListener('load', () => setupEditor(fr)) } }).observe(app, {childList: true, subtree: true});
+
+// ---------- Home: what needs doing today ----------
+function homeView() {
+  if (!ord.list && !ord.loading && !ord.err) loadOrders(false).then(() => { if (tab === 'home') rerender() });
+  const P = files.products.data?.products || [], C = root('content');
+  const L = ord.list || [], open = L.filter(o => o.status !== 'Delivered' && o.status !== 'Canceled');
+  const low = []; P.forEach(p => { const ks = Object.entries(p.stock || {}).filter(([, n]) => n <= 2); if (!ks.length) return;
+    const out = ks.filter(([, n]) => n === 0).length; low.push(`${p.name}: ${ks.length} color/size${ks.length === 1 ? '' : 's'} at 2 or fewer${out ? `, ${out} sold out` : ''} (${ks.slice(0, 3).map(([k]) => k.replace('|', ' ')).join(', ')}${ks.length > 3 ? '…' : ''})`) });
+  const calves = (C.cattle.listings || []).filter(l => !l.hidden && !/sold/i.test(l.status || '')).length;
+  const card = (n, label, go) => `<button class="stat" data-tab="${go}"><b>${n}</b><span>${label}</span></button>`;
+  const ordersBox = ord.err ? `<div class="msg err">${E(ord.err)}</div>` : !ord.list ? '<p class="muted">Loading orders…</p>' : !open.length ? '<p class="muted" style="margin:0">Nothing to fill right now.</p>'
+    : `<div class="olist">${open.slice(0, 5).map(o => `<div class="row"><div class="ohead"><div><strong>${E(o.no)}</strong> · ${E(o.name)}${o.place ? ' · ' + E(o.place) : ''}<div class="muted">${(o.items || []).map(i => E(i.name) + (i.fulfill ? ` <i>(${E(i.fulfill)})</i>` : '')).join(', ')}</div></div><span class="opill s${STAT.indexOf(o.status)}">${E(o.status)}</span></div></div>`).join('')}</div>`;
+  return `<section class="sec"><h2>Today</h2>
+   <div class="stats">${card(ord.list ? open.length : '…', 'orders to fill', 'orders')}${card(P.filter(p => !p.hidden).length, 'products on the site', 'products')}${card(calves, 'animals listed', 'cattle')}</div></section>
+   <section class="sec"><div class="ohead" style="margin-bottom:10px"><h2 style="margin:0">Orders to fill</h2><button class="btn sm" data-tab="orders">All orders</button></div>${ordersBox}</section>
+   <section class="sec"><h2>Quick actions</h2><div class="qa">
+    <button class="btn" data-tab="site">✎ Edit the website</button><button class="btn" data-qa="calf">+ Add an animal</button><button class="btn" data-qa="product">+ Add a product</button><button class="btn" data-qa="code">% New discount code</button><button class="btn" data-tab="settings">Shipping &amp; settings</button></div></section>
+   ${low.length ? `<section class="sec"><h2>Running low</h2><ul style="margin:0;padding-left:20px">${low.slice(0, 12).map(x => `<li>${E(x)}</li>`).join('')}</ul></section>` : ''}
+   <section class="sec"><h2>Other places</h2><div class="qa"><a class="btn" href="/" target="_blank">View website</a><a class="btn" href="https://dashboard.stripe.com/payments" target="_blank">Stripe payments</a><a class="btn" href="https://books.croptools.net" target="_blank">Books</a></div></section>`;
+}
+app.addEventListener('click', e => { const t = e.target.closest('button,[data-tab]'); if (!t) return;
+  if (t.dataset.qa === 'calf') { const arr = root('content').cattle.listings; arr.unshift(defFor('cattle.listings').blank()); openRows.add('cattle.listings.0'); tab = 'cattle'; flash = {ok: true, text: 'New animal added at the top. Fill it in, then Save and publish.'}; render(); scrollTo(0, 0) }
+  if (t.dataset.qa === 'product') { tab = 'products'; render(); document.querySelector('[data-padd]')?.click() }
+  if (t.dataset.qa === 'code') { tab = 'discounts'; render(); setTimeout(() => document.getElementById('dcode')?.focus(), 50) }
+});
+
+// ---------- Discounts: Stripe promotion codes ----------
+const disc = {list: null, err: '', loading: false, note: null};
+async function loadDiscounts() {
+  disc.loading = true; disc.err = '';
+  try { const j = await ocall('/admin/discounts', {action: 'list'}); disc.list = j.codes || [] } catch (err) { disc.err = /permission|not have the required/i.test(err.message) ? 'Stripe needs one more permission on the checkout key before codes work (Coupons and Promotion codes: Write). Ask Claude to add it.' : omsg(err) }
+  disc.loading = false; if (tab === 'discounts') rerender();
+}
+const dmoney = c => '$' + (c / 100).toFixed(c % 100 ? 2 : 0);
+function discountsView() {
+  if (!disc.list && !disc.loading && !disc.err) loadDiscounts();
+  const L = disc.list || [], now = Date.now() / 1000;
+  const state = c => !c.active ? ['Paused', 'muted'] : c.ends && c.ends < now ? ['Ended', 'muted'] : c.max && c.used >= c.max ? ['Used up', 'muted'] : ['Live', 'ok'];
+  const rows = L.map(c => { const [s, cls] = state(c);
+    return `<div class="row dcode"><div><div class="dname">${E(c.code)}</div><div class="muted">${c.percent ? c.percent + '% off' : dmoney(c.amount) + ' off'}${c.min ? ' · orders of ' + dmoney(c.min) + '+' : ''}${c.firstOnly ? ' · first order only' : ''}${c.ends ? ' · ends ' + new Date(c.ends * 1000).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''}</div>
+     <div class="muted">Used ${c.used}${c.max ? ' of ' + c.max : ''} time${c.used === 1 ? '' : 's'}</div></div>
+     <div class="ctl" style="align-items:center;margin:0"><span class="pill ${cls}">${s}</span><button class="btn sm" data-dcopy="${E(c.code)}">Copy</button><button class="btn sm" data-dtoggle="${E(c.id)}" data-on="${c.active ? 0 : 1}">${c.active ? 'Pause' : 'Turn back on'}</button></div></div>` }).join('');
+  return `<section class="sec"><h2>New discount code</h2>
+   ${disc.note ? `<div class="msg ${disc.note.ok ? 'ok' : 'err'}">${E(disc.note.text)}</div>` : ''}
+   <div class="dform">
+    <div class="f"><label for="dcode">Code customers type</label><div style="display:flex;gap:6px"><input type="text" id="dcode" placeholder="FAIR20" autocomplete="off" style="text-transform:uppercase"><button class="btn sm" data-dgen>Make one</button></div></div>
+    <div class="f"><label for="dkind">Discount</label><div style="display:flex;gap:6px"><select id="dkind" style="width:110px;flex:none"><option value="percent">% off</option><option value="amount">$ off</option></select><input type="number" id="dval" min="1" step="1" placeholder="20" inputmode="decimal"></div></div>
+    <div class="f"><label for="dmin">Minimum order ($)</label><input type="number" id="dmin" min="0" step="1" placeholder="Optional" inputmode="decimal"></div>
+    <div class="f"><label for="duses">Total uses allowed</label><input type="number" id="duses" min="1" step="1" placeholder="No limit" inputmode="numeric"></div>
+    <div class="f"><label for="dends">Last day it works</label><input type="date" id="dends"></div>
+    <label class="chk"><input type="checkbox" id="dfirst">First-time customers only</label>
+   </div>
+   <div class="ctl"><button class="btn dark" id="dcreate">Create code</button></div>
+   <p class="hint" style="margin-bottom:0">Customers type the code on the payment page (it says <em>Add promotion code</em>). Codes come off the shirts, not shipping. Codes can't be edited once made: pause one and make a new one instead.</p></section>
+   <section class="sec"><div class="ohead" style="margin-bottom:10px"><h2 style="margin:0">Your codes</h2><button class="btn sm" id="dreload">Reload</button></div>
+   ${disc.err ? `<div class="msg err">${E(disc.err)}</div>` : !disc.list ? '<p class="muted">Loading codes…</p>' : L.length ? `<div class="rows">${rows}</div>` : '<p class="muted" style="margin:0">No codes yet. Make your first one above.</p>'}</section>`;
+}
+app.addEventListener('click', async e => { const t = e.target.closest('button'); if (!t || tab !== 'discounts') return;
+  if (t.id === 'dreload') { disc.list = null; disc.note = null; return loadDiscounts() }
+  if (t.dataset.dgen != null) { const w = ['FARM', 'STEER', 'SHOW', 'HERD', 'BARN', 'FAIR'][Math.floor(Math.random() * 6)]; document.getElementById('dcode').value = w + (10 + Math.floor(Math.random() * 90)); return }
+  if (t.dataset.dcopy) { await copyText(t.dataset.dcopy); t.textContent = 'Copied'; return }
+  if (t.dataset.dtoggle) { t.disabled = true; try { await ocall('/admin/discounts', {action: 'toggle', id: t.dataset.dtoggle, active: t.dataset.on === '1'}); disc.note = {ok: true, text: t.dataset.on === '1' ? 'Code turned back on.' : 'Code paused. Customers can’t use it now.'} } catch (err) { disc.note = {ok: false, text: omsg(err)} } disc.list = null; return loadDiscounts() }
+  if (t.id === 'dcreate') { const v = id => document.getElementById(id).value.trim();
+    const body = {action: 'create', code: v('dcode').toUpperCase(), kind: v('dkind'), value: v('dval'), min: v('dmin'), uses: v('duses'), ends: v('dends'), firstOnly: document.getElementById('dfirst').checked};
+    if (!body.code || !body.value) { disc.note = {ok: false, text: 'Type a code and how much it takes off.'}; return rerender() }
+    t.disabled = true; t.textContent = 'Creating…';
+    try { await ocall('/admin/discounts', body); disc.note = {ok: true, text: `${body.code} is live. Share it anywhere; customers type it on the payment page.`} } catch (err) { disc.note = {ok: false, text: 'Could not create it. ' + omsg(err)} }
+    disc.list = null; return loadDiscounts() }
+});
 
 // ---------- events ----------
 app.addEventListener('input', e => {
@@ -444,7 +688,7 @@ app.addEventListener('click', async e => {
   if (t.id === 'login') return login(document.getElementById('tok').value.trim());
   if (t.id === 'logout') { try { localStorage.removeItem('scc-admin-token') } catch (e) {} token = ''; files.content.data = null; return renderLogin() }
   if (t.dataset.tab) { tab = t.dataset.tab; flash = null; render(); scrollTo(0, 0); return }
-  if (t.id === 'undo') { ['content', 'products'].forEach(k => files[k].data = JSON.parse(files[k].saved)); flash = {ok: true, text: 'Changes undone.'}; return rerender() }
+  if (t.id === 'undo') { ['content', 'products'].forEach(k => files[k].data = JSON.parse(files[k].saved)); flash = {ok: true, text: 'Changes undone.'}; render.force = true; return rerender() }
   if (t.id === 'save') return save(t);
   const file = t.dataset.file;
   if (t.dataset.add) { const d = defFor(t.dataset.add); const arr = get(root(file), t.dataset.add);
@@ -608,7 +852,7 @@ async function save(btn) {
   } catch (err) {
     flash = {ok: false, text: err.status === 409 ? 'Someone else changed the site since you opened this page. Copy your edits somewhere, then reload this page and try again.' : 'Could not save: ' + err.message};
   }
-  rerender(); scrollTo(0, 0);
+  render.force = true; rerender(); scrollTo(0, 0);
 }
 async function login(t) {
   if (!t) return renderLogin('Paste your admin key first.');

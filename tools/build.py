@@ -125,7 +125,7 @@ NAV = [('/cattle/', 'Cattle'), ('/#farm', 'Our Farm'), ('/#show', 'Show Ring'), 
 def header(active=''):
     bar = rich(C.get('announcement')) if C.get('announcement') else 'Family owned &amp; operated · Marysville, Ohio'
     nav = ''.join(f'<a href="{h}"{" aria-current=page" if h == active else ""}>{t}</a>' for h, t in NAV)
-    return f'''<div class="topbar">{bar}</div>
+    return f'''<div class="topbar" data-edit="announcement" data-rich data-ph="Family owned &amp; operated · Marysville, Ohio">{bar}</div>
 <header class="site-head"><div class="wrap">
  <a class="brand" href="/" aria-label="Spurlock Cattle Co. home"><img src="/images/brand/logo-badge-black.png" alt="Spurlock Cattle Co., Marysville, Ohio" width="1000" height="659"></a>
  <nav class="nav" aria-label="Main">{nav}</nav>
@@ -213,66 +213,90 @@ def page(path, title, desc, body, active='', image='images/brand/scc-sign.jpg', 
     PAGES.append((path, priority))
 
 # ---------- home ----------
+# Editor markers: data-edit="path" (text, data-rich = links allowed), data-img="path" (photo),
+# data-list="path" + data-item + data-f="field" (repeatable items), data-section="id" (movable home sections).
+# The admin page's visual editor uses these to edit the live page in place. Visitors never see them.
+def ed(path, rich_=False): return f' data-edit="{path}"' + (' data-rich' if rich_ else '')
+HOME_SECTIONS = ['hero', 'trust', 'cattle', 'apparel', 'show', 'farm', 'contact']
+SECTION_NAMES = {'hero': 'Top banner', 'trust': 'Trust strip', 'cattle': 'Cattle for sale', 'apparel': 'Apparel', 'show': 'Show ring', 'farm': 'Our farm', 'contact': 'Contact'}
+def home_order():
+    seen, out = set(), []
+    for s in C.get('homeSections') or []:
+        if isinstance(s, dict) and s.get('id') in HOME_SECTIONS and s['id'] not in seen: out.append(s); seen.add(s['id'])
+    out += [{'id': i, 'hidden': False} for i in HOME_SECTIONS if i not in seen]
+    return out
+
+def paras(path, items):
+    return f'<div data-list="{path}">' + ''.join(f'<p data-item data-f="" data-rich class="{"lede" if i == 0 else ""}" style="margin-top:{"16px" if i == 0 else "0"}">{rich(p)}</p>' for i, p in enumerate(items)) + '</div>'
+
+def featured_card(i, f, p):
+    first = p['colors'][0]; photo = f.get('photo') or ''
+    return f'''<a class="card" href="/shop/{p['id']}/" data-cat="{e(p['category'])}">
+ <div class="img{'' if photo else ' contain'}"><img data-img="store.featured.{i}.photo" data-fallback="{img(first['img'])}" src="{img(photo or first['img'])}" alt="{e(f.get('title') or p['name'])}" loading="lazy" width="1000" height="1000"></div>
+ <div class="body"><h3{ed(f'store.featured.{i}.title')} data-ph="{e(p['name'])}">{e(f.get('title') or p['name'])}</h3><p class="opt"{ed(f'store.featured.{i}.text', True)}>{rich(f.get('text', ''))}</p><div class="price">{price_range(p)}</div></div></a>'''
+
+ROSETTE = '<svg class="rosette" viewBox="0 0 300 380" role="img" aria-label="Grand champion rosette"><path d="M110 200L70 370L110 340L130 372L150 210Z" fill="#8C211B"/><path d="M190 200L230 370L190 340L170 372L150 210Z" fill="#6e1a15"/><circle cx="150" cy="150" r="128" fill="#A52B22"/><g fill="#DC5030">' + ''.join(f'<path d="M150 22l14 34h-28z" transform="rotate({r} 150 150)"/>' for r in range(0, 360, 30)) + '</g><circle cx="150" cy="150" r="78" fill="#F4EDDB"/><circle cx="150" cy="150" r="70" fill="none" stroke="#141210" stroke-width="3"/><text x="150" y="142" text-anchor="middle" font-family="Oswald,Arial Narrow,sans-serif" font-weight="700" font-size="30" fill="#141210">GRAND</text><text x="150" y="174" text-anchor="middle" font-family="Oswald,Arial Narrow,sans-serif" font-weight="700" font-size="26" fill="#141210">CHAMPION</text></svg>'
+
 def build_home():
-    h = C.get('hero', {}); a = C['about']; k = C['cattle']; sh = C['show']; st = C['store']
+    h = C.get('hero', {}); a = C['about']; k = C['cattle']; sh = C['show']; st = C['store']; ct = CT
     avail = LISTINGS[:3]
-    cattle_html = f'<div class="grid g3">{"".join(calf_card(l) for l in avail)}</div>' if avail else \
+    cattle_html = f'<div class="grid g3" data-note="Edit animals on the Cattle tab">{"".join(calf_card(l) for l in avail)}</div>' if avail else \
         f'<div class="card" style="padding:28px"><h3>New calves coming soon</h3><p style="color:var(--muted)">Nothing listed right now. Send us a note and we\'ll let you know when calves are ready.</p><a class="btn primary" href="#contact" style="width:max-content">Notify me about future calves</a></div>'
     feat = []
-    for f in st.get('featured', []):
+    for i, f in enumerate(st.get('featured', [])):
         p = next((p for p in PRODUCTS if p['id'] == f.get('product')), None)
-        if p: feat.append(product_card(p, f.get('photo') or None, f.get('title'), f.get('text')))
-    types = ''.join(f'<div class="card"><div class="body"><img src="/images/brand/steer-black.png" alt="" style="width:56px;height:auto" loading="lazy"><h3>{e(t["title"])}</h3><p>{rich(t["text"])}</p></div></div>' for t in k['types'])
-    body = f'''
-<section class="hero"><div class="wrap">
+        if p: feat.append(featured_card(i, f, p))
+    types = ''.join(f'<div class="card" data-item><div class="body"><img src="/images/brand/steer-black.png" alt="" style="width:56px;height:auto" loading="lazy"><h3 data-f="title">{e(t["title"])}</h3><p data-f="text" data-rich>{rich(t["text"])}</p></div></div>' for t in k['types'])
+    trust = ''.join(f'<li data-item><img src="/images/brand/steer-black.png" alt="" width="28" height="20"><span data-f="">{e(t)}</span></li>' for t in C.get('trust', ['Family owned', 'Ohio raised', 'Quality focused']))
+    seasons = ''.join(f'<li data-item><div class="when" data-f="when">{e(s["when"])}</div><p data-f="text">{e(s["text"])}</p></li>' for s in sh['seasons'])
+    facts = ''.join(f'<li data-item><b data-f="label">{e(f["label"])}</b><span data-f="value">{e(f["value"])}</span></li>' for f in a['facts'])
+    phone = f'<li>{ICON["phone"]}<span><a href="tel:{TEL}"{ed("contact.phone")}>{e(ct["phone"])}</a></span></li>' if TEL else ''
+    social = ''.join(f'<li>{ICON["fb" if k2 == "facebook" else "ig"]}<span><a href="{e(u)}" {NEWTAB}>Follow us on {n}</a></span></li>' for k2, u, n in SOCIAL)
+    S = {}
+    S['hero'] = f'''<section class="hero"><div class="wrap">
  <div>
-  <div class="label">{e(h.get('eyebrow', 'Family owned & operated · Marysville, Ohio'))}</div>
-  <h1>{e(h.get('title') or C.get('tagline'))}</h1>
-  <p class="lede">{rich(h.get('text', ''))}</p>
-  <div class="ctas"><a class="btn primary" href="/cattle/">View available cattle</a><a class="btn" href="/shop/">Shop farm apparel</a></div>
+  <div class="label"{ed('hero.eyebrow')}>{e(h.get('eyebrow', 'Family owned & operated · Marysville, Ohio'))}</div>
+  <h1{ed('hero.title')}>{e(h.get('title') or C.get('tagline'))}</h1>
+  <p class="lede"{ed('hero.text', True)}>{rich(h.get('text', ''))}</p>
+  <div class="ctas"><a class="btn primary" href="/cattle/"{ed('hero.cta1')}>{e(h.get('cta1') or 'View available cattle')}</a><a class="btn" href="/shop/"{ed('hero.cta2')}>{e(h.get('cta2') or 'Shop farm apparel')}</a></div>
  </div>
- <div class="photo"><img src="{img(h.get('photo') or 'images/photos/our-herd.jpg')}" alt="Spurlock cattle in the pen" width="2000" height="1500" fetchpriority="high"></div>
-</div></section>
-<div class="trust"><ul>{''.join(f'<li><img src="/images/brand/steer-black.png" alt="" width="28" height="20">{e(t)}</li>' for t in C.get('trust', ['Family owned', 'Ohio raised', 'Quality focused']))}</ul></div>
-
-<section class="section" id="cattle"><div class="wrap">
- <div class="head-row"><div><div class="label">Find your next project</div><h2>{e(k.get('listTitle') or 'Cattle for sale')}</h2><p class="lede">{rich(k['intro'])}</p></div><a class="btn" href="/cattle/">See all cattle</a></div>
+ <div class="photo"><img data-img="hero.photo" src="{img(h.get('photo') or 'images/photos/our-herd.jpg')}" alt="Spurlock cattle in the pen" width="2000" height="1500" fetchpriority="high"></div>
+</div></section>'''
+    S['trust'] = f'<div class="trust"><ul data-list="trust">{trust}</ul></div>'
+    S['cattle'] = f'''<section class="section" id="cattle"><div class="wrap">
+ <div class="head-row"><div><div class="label"{ed('cattle.label')}>{e(k.get('label') or 'Find your next project')}</div><h2{ed('cattle.listTitle')}>{e(k.get('listTitle') or 'Cattle for sale')}</h2><p class="lede"{ed('cattle.intro', True)}>{rich(k['intro'])}</p></div><a class="btn" href="/cattle/">See all cattle</a></div>
  {cattle_html}
- <div class="grid g3" style="margin-top:24px">{types}</div>
-</div></section>
-
-<section class="section white" id="apparel"><div class="wrap">
- <div class="head-row"><div><div class="label">Farm life. Everyday wear.</div><h2>Spurlock Cattle Co. apparel</h2><p class="lede">{rich(st['intro'])}</p></div><a class="btn primary" href="/shop/">Shop all apparel</a></div>
+ <div class="grid g3" style="margin-top:24px" data-list="cattle.types">{types}</div>
+</div></section>'''
+    S['apparel'] = f'''<section class="section white" id="apparel"><div class="wrap">
+ <div class="head-row"><div><div class="label"{ed('store.label')}>{e(st.get('label') or 'Farm life. Everyday wear.')}</div><h2{ed('store.title')}>{e(st.get('title') or 'Spurlock Cattle Co. apparel')}</h2><p class="lede"{ed('store.intro', True)}>{rich(st['intro'])}</p></div><a class="btn primary" href="/shop/">Shop all apparel</a></div>
  <div class="grid g4">{''.join(feat)}</div>
-</div></section>
-
-<section class="section dark" id="show"><div class="wrap">
+</div></section>'''
+    S['show'] = f'''<section class="section dark" id="show"><div class="wrap">
  <div class="split">
-  <div><div class="label">From the show ring</div><h2>{e(sh['title'])}</h2>{''.join(f'<p class="{"lede" if i == 0 else ""}" style="margin-top:{"16px" if i == 0 else "0"}">{rich(p)}</p>' for i, p in enumerate(sh['paragraphs']))}</div>
-  <div><svg class="rosette" viewBox="0 0 300 380" role="img" aria-label="Grand champion rosette"><path d="M110 200L70 370L110 340L130 372L150 210Z" fill="#8C211B"/><path d="M190 200L230 370L190 340L170 372L150 210Z" fill="#6e1a15"/><circle cx="150" cy="150" r="128" fill="#A52B22"/><g fill="#DC5030"><path d="M150 22l14 34h-28z" transform="rotate(0 150 150)"/><path d="M150 22l14 34h-28z" transform="rotate(30 150 150)"/><path d="M150 22l14 34h-28z" transform="rotate(60 150 150)"/><path d="M150 22l14 34h-28z" transform="rotate(90 150 150)"/><path d="M150 22l14 34h-28z" transform="rotate(120 150 150)"/><path d="M150 22l14 34h-28z" transform="rotate(150 150 150)"/><path d="M150 22l14 34h-28z" transform="rotate(180 150 150)"/><path d="M150 22l14 34h-28z" transform="rotate(210 150 150)"/><path d="M150 22l14 34h-28z" transform="rotate(240 150 150)"/><path d="M150 22l14 34h-28z" transform="rotate(270 150 150)"/><path d="M150 22l14 34h-28z" transform="rotate(300 150 150)"/><path d="M150 22l14 34h-28z" transform="rotate(330 150 150)"/></g><circle cx="150" cy="150" r="78" fill="#F4EDDB"/><circle cx="150" cy="150" r="70" fill="none" stroke="#141210" stroke-width="3"/><text x="150" y="142" text-anchor="middle" font-family="Oswald,Arial Narrow,sans-serif" font-weight="700" font-size="30" fill="#141210">GRAND</text><text x="150" y="174" text-anchor="middle" font-family="Oswald,Arial Narrow,sans-serif" font-weight="700" font-size="26" fill="#141210">CHAMPION</text></svg></div>
+  <div><div class="label"{ed('show.label')}>{e(sh.get('label') or 'From the show ring')}</div><h2{ed('show.title')}>{e(sh['title'])}</h2>{paras('show.paragraphs', sh['paragraphs'])}</div>
+  <div>{ROSETTE}</div>
  </div>
- <ol class="seasons" aria-label="A year on the farm">{''.join(f'<li><div class="when">{e(s["when"])}</div><p>{e(s["text"])}</p></li>' for s in sh['seasons'])}</ol>
-</div></section>
-
-<section class="section" id="farm"><div class="wrap split">
- <div class="photo"><img src="/images/brand/scc-sign.jpg" alt="The black steer Spurlock sign at the farm" loading="lazy"></div>
- <div><div class="label">Rooted in family. Built on quality.</div><h2>{e(a['title'])}</h2>
-  {''.join(f'<p class="{"lede" if i == 0 else ""}" style="margin-top:{"16px" if i == 0 else "0"}">{rich(p)}</p>' for i, p in enumerate(a['paragraphs']))}
-  <ul class="facts">{''.join(f'<li><b>{e(f["label"])}</b><span>{e(f["value"])}</span></li>' for f in a['facts'])}</ul>
+ <ol class="seasons" aria-label="A year on the farm" data-list="show.seasons">{seasons}</ol>
+</div></section>'''
+    S['farm'] = f'''<section class="section" id="farm"><div class="wrap split">
+ <div class="photo"><img data-img="about.photo" src="{img(a.get('photo') or 'images/brand/scc-sign.jpg')}" alt="The black steer Spurlock sign at the farm" loading="lazy"></div>
+ <div><div class="label"{ed('about.label')}>{e(a.get('label') or 'Rooted in family. Built on quality.')}</div><h2{ed('about.title')}>{e(a['title'])}</h2>
+  {paras('about.paragraphs', a['paragraphs'])}
+  <ul class="facts" data-list="about.facts">{facts}</ul>
  </div>
-</div></section>
-
-<section class="section white" id="contact"><div class="wrap split" style="align-items:start">
- <div><div class="label">Stay connected</div><h2>Get in touch</h2><p class="lede" style="margin-top:16px">{rich(CT.get('intro'))}</p>
+</div></section>'''
+    S['contact'] = f'''<section class="section white" id="contact"><div class="wrap split" style="align-items:start">
+ <div><div class="label"{ed('contact.label')}>{e(ct.get('label') or 'Stay connected')}</div><h2{ed('contact.title')}>{e(ct.get('title') or 'Get in touch')}</h2><p class="lede" style="margin-top:16px"{ed('contact.intro', True)}>{rich(ct.get('intro'))}</p>
   <ul class="contact-lines">
-   <li>{ICON['addr']}<span>{e(CT.get('address1'))}<br>{e(CT.get('address2'))}</span></li>
-   {f'<li>{ICON["phone"]}<span><a href="tel:{TEL}">{e(CT["phone"])}</a></span></li>' if TEL else ''}
-   <li>{ICON['mail']}<span><a href="mailto:{e(CT.get('email'))}">{e(CT.get('email'))}</a></span></li>
-   {''.join(f'<li>{ICON["fb" if k == "facebook" else "ig"]}<span><a href="{e(u)}" {NEWTAB}>Follow us on {n}</a></span></li>' for k, u, n in SOCIAL)}
-  </ul><p class="note">{rich(CT.get('note'))}</p></div>
+   <li>{ICON['addr']}<span><span{ed('contact.address1')}>{e(ct.get('address1'))}</span><br><span{ed('contact.address2')}>{e(ct.get('address2'))}</span></span></li>
+   {phone}
+   <li>{ICON['mail']}<span><a href="mailto:{e(ct.get('email'))}"{ed('contact.email')}>{e(ct.get('email'))}</a></span></li>
+   {social}
+  </ul><p class="note"{ed('contact.note', True)}>{rich(ct.get('note'))}</p></div>
  {contact_form('Website inquiry')}
-</div></section>
-'''
+</div></section>'''
+    body = '\n'.join(f'<div data-section="{s["id"]}" data-name="{SECTION_NAMES[s["id"]]}"{" hidden" if s.get("hidden") else ""}>{S[s["id"]]}</div>' for s in home_order())
     page('/', 'Spurlock Cattle Co. | Show Steers & Feeder Calves | Marysville, Ohio',
          'Family-raised show steers and feeder calves from Marysville, Union County, Ohio, plus Spurlock Cattle Co. farm apparel. See cattle for sale and shop tees, youth shirts and onesies.',
          body, jsonld=[ORG, {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Spurlock Cattle Co.', 'url': SITE + '/'}], priority='1.0')
@@ -284,8 +308,8 @@ def build_shop():
         if p['category'] not in cats: cats.append(p['category'])
     chips = ''.join(f'<button class="chip" aria-pressed="{str(c == "All").lower()}" data-cat="{e(c)}" id="{slug(c)}">{e(c)}</button>' for c in ['All'] + cats)
     body = f'''<div class="wrap">
- <div class="shop-head"><div class="label">Made to order in the USA</div><h1 style="font-size:clamp(36px,4vw,52px)">Spurlock Cattle Co. store</h1>
- <p class="lede" style="margin-top:10px">{rich(C['store']['intro'])} {f"Free shipping on orders of {money(SHIP['freeOver'])} or more." if SHIP.get('freeOver') else ''}</p>{f'<p class="mto">{e(MAKE_TXT)}</p>' if MAKE_TXT else ''}</div>
+ <div class="shop-head"><div class="label">Made to order in the USA</div><h1 style="font-size:clamp(36px,4vw,52px)"{ed('store.pageTitle')}>{e(C['store'].get('pageTitle') or 'Spurlock Cattle Co. store')}</h1>
+ <p class="lede" style="margin-top:10px"><span{ed('store.intro', True)}>{rich(C['store']['intro'])}</span> {f"Free shipping on orders of {money(SHIP['freeOver'])} or more." if SHIP.get('freeOver') else ''}</p>{f'<p class="mto">{e(MAKE_TXT)}</p>' if MAKE_TXT else ''}</div>
  <div class="chips" role="group" aria-label="Filter products">{chips}</div>
  <div class="grid g4" id="shopGrid" style="padding-bottom:72px">{''.join(product_card(p) for p in PRODUCTS)}</div>
 </div>
@@ -357,8 +381,8 @@ def build_cattle():
     k = C['cattle']
     grid = f'<div class="grid g3">{"".join(calf_card(l) for l in LISTINGS)}</div>' if LISTINGS else '<p class="lede">No cattle listed right now. Send us a note below and we\'ll let you know when calves are ready.</p>'
     body = f'''<div class="wrap">
- <div class="shop-head"><div class="label">Show steers &amp; feeder calves · Marysville, Ohio</div><h1 style="font-size:clamp(36px,4vw,52px)">{e(k.get('listTitle') or 'Cattle for sale')}</h1><p class="lede" style="margin-top:10px">{rich(k['intro'])}</p></div>
- <div style="padding:16px 0 32px">{grid}</div><p class="note">{rich(k.get('note'))}</p>
+ <div class="shop-head"><div class="label">Show steers &amp; feeder calves · Marysville, Ohio</div><h1 style="font-size:clamp(36px,4vw,52px)"{ed('cattle.listTitle')}>{e(k.get('listTitle') or 'Cattle for sale')}</h1><p class="lede" style="margin-top:10px"{ed('cattle.intro', True)}>{rich(k['intro'])}</p></div>
+ <div style="padding:16px 0 32px" data-note="Edit animals on the Cattle tab">{grid}</div><p class="note"{ed('cattle.note', True)}>{rich(k.get('note'))}</p>
 </div>
 <section class="section white" id="contact"><div class="wrap split" style="align-items:start"><div><div class="label">Looking for a calf?</div><h2>Tell us what you need</h2><p class="lede" style="margin-top:16px">Let us know what you're looking for and when. We'll reach out when we have a calf that fits.</p></div>{contact_form('Calf inquiry', preset='A show steer or feeder calf', form='calf')}</div></section>'''
     page('/cattle/', 'Ohio Feeder Calves & Show Steers for Sale | Spurlock Cattle Co.',
@@ -389,8 +413,8 @@ def build_policies():
     ship_txt = f"We charge {money(SHIP.get('flatRate', 0))} flat-rate shipping to U.S. addresses." + (f" Orders of {money(SHIP['freeOver'])} or more ship free." if SHIP.get('freeOver') else '')
     body = f'''<div class="wrap" style="padding:48px var(--pad) 80px;max-width:820px">
  <h1 style="font-size:clamp(34px,4vw,48px)">Shipping &amp; returns</h1>
- <h2 style="font-size:26px;margin-top:36px">Shipping</h2><p>{e(ship_txt)}</p>{f'<p><strong>{e(MAKE_TXT)}</strong></p>' if MAKE_TXT else ''}<p>{rich(pol.get('shipping', ''))}</p>
- <h2 style="font-size:26px;margin-top:36px">Returns &amp; exchanges</h2><p>{rich(pol.get('returns', ''))}</p>
+ <h2 style="font-size:26px;margin-top:36px">Shipping</h2><p>{e(ship_txt)}</p>{f'<p><strong>{e(MAKE_TXT)}</strong></p>' if MAKE_TXT else ''}<p{ed('policies.shipping', True)}>{rich(pol.get('shipping', ''))}</p>
+ <h2 style="font-size:26px;margin-top:36px">Returns &amp; exchanges</h2><p{ed('policies.returns', True)}>{rich(pol.get('returns', ''))}</p>
  <h2 style="font-size:26px;margin-top:36px">Questions</h2><p>Email <a href="mailto:{e(CT.get('email'))}">{e(CT.get('email'))}</a>{f' or call <a href="tel:{TEL}">{e(CT["phone"])}</a>' if TEL else ''}.</p>
 </div>'''
     page('/policies/', 'Shipping & Returns | Spurlock Cattle Co.', 'Shipping rates, delivery and returns for Spurlock Cattle Co. apparel orders.', body, priority='0.3')

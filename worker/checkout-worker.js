@@ -65,9 +65,10 @@ export default {
     try { body = await request.json(); } catch { return reply({ error: 'Bad request' }, 400); }
     const path = url.pathname.replace(/\/+$/, '');
     if (path === '/status') return orderStatus(body, env, reply);
-    if (path === '/admin/orders' || path === '/admin/order') {
+    if (path === '/admin/orders' || path === '/admin/order' || path === '/admin/discounts') {
       if (!(await isAdmin(request.headers.get('X-Admin-Key'))))
         return reply({ error: 'Your admin key did not work. Log out and back in on the admin page.' }, 401);
+      if (path === '/admin/discounts') return adminDiscounts(body, env, reply);
       return path === '/admin/orders' ? adminOrders(body, env, reply) : adminUpdate(body, env, reply);
     }
     return checkout(body, env, reply);
@@ -131,6 +132,7 @@ async function checkout(body, env, reply) {
   params.append('shipping_options[0][shipping_rate_data][tax_behavior]', 'exclusive');
   params.append('shipping_options[0][shipping_rate_data][tax_code]', 'txcd_00000000');
   if (autoTax) params.append('automatic_tax[enabled]', 'true');
+  params.append('allow_promotion_codes', 'true'); // discount code box at checkout (codes are made on the admin's Discounts tab)
   params.append('phone_number_collection[enabled]', 'true');
   params.append('billing_address_collection', 'auto');
   const text = summary.join('\n');
@@ -236,6 +238,47 @@ async function adminUpdate(body, env, reply) {
     }
   }
   return reply({ ok: true, status, ...tracking(s.metadata), emailed, emailNote });
+}
+
+// ---------------- discounts tab (admin) ----------------
+// Codes are Stripe promotion codes on top of one-time coupons, so Stripe checks limits, dates and minimums
+// at checkout and the discount shows on the receipt and in reports.
+async function adminDiscounts(body, env, reply) {
+  const err = r => reply({ error: (r.data && r.data.error && r.data.error.message) || 'Stripe error' }, 502);
+  if (body.action === 'toggle') {
+    if (!/^promo_[A-Za-z0-9]+$/.test(body.id || '')) return reply({ error: 'Bad request' }, 400);
+    const r = await stripe(env, `promotion_codes/${body.id}`, { method: 'POST', body: new URLSearchParams({ active: body.active ? 'true' : 'false' }) });
+    return r.ok ? reply({ ok: true }) : err(r);
+  }
+  if (body.action === 'create') {
+    const code = String(body.code || '').trim().toUpperCase(), kind = body.kind === 'amount' ? 'amount' : 'percent';
+    const value = Number(body.value), min = Number(body.min || 0), uses = parseInt(body.uses || 0, 10);
+    if (!/^[A-Z0-9-]{3,30}$/.test(code)) return reply({ error: 'Codes need 3 to 30 letters, numbers or dashes.' }, 400);
+    if (!(value > 0) || (kind === 'percent' && value > 100)) return reply({ error: kind === 'percent' ? 'Pick a percent from 1 to 100.' : 'Pick a dollar amount above $0.' }, 400);
+    const cp = new URLSearchParams({ duration: 'once', name: code.slice(0, 40) });
+    if (kind === 'percent') cp.append('percent_off', String(Math.round(value * 100) / 100));
+    else { cp.append('amount_off', String(Math.round(value * 100))); cp.append('currency', 'usd'); }
+    const c = await stripe(env, 'coupons', { method: 'POST', body: cp });
+    if (!c.ok) return err(c);
+    const pp = new URLSearchParams({ 'promotion[type]': 'coupon', 'promotion[coupon]': c.data.id, code });
+    if (uses > 0) pp.append('max_redemptions', String(uses));
+    if (body.ends && /^\d{4}-\d{2}-\d{2}$/.test(body.ends)) pp.append('expires_at', String(Math.floor(Date.parse(body.ends + 'T23:59:59-06:00') / 1000)));
+    if (min > 0) { pp.append('restrictions[minimum_amount]', String(Math.round(min * 100))); pp.append('restrictions[minimum_amount_currency]', 'usd'); }
+    if (body.firstOnly) pp.append('restrictions[first_time_transaction]', 'true');
+    const p = await stripe(env, 'promotion_codes', { method: 'POST', body: pp });
+    if (!p.ok) { await stripe(env, `coupons/${c.data.id}`, { method: 'DELETE' }); return err(p); }
+    return reply({ ok: true });
+  }
+  const [pr, cr] = await Promise.all([stripe(env, 'promotion_codes?limit=100'), stripe(env, 'coupons?limit=100')]);
+  if (!pr.ok) return err(pr);
+  const coupons = new Map(((cr.ok && cr.data.data) || []).map(c => [c.id, c]));
+  const cid = pc => { const x = (pc.promotion && pc.promotion.coupon) || pc.coupon; return typeof x === 'string' ? x : x && x.id; };
+  const codes = pr.data.data.map(pc => {
+    const c = coupons.get(cid(pc)) || (typeof pc.coupon === 'object' ? pc.coupon : {}) || {}, r = pc.restrictions || {};
+    return { id: pc.id, code: pc.code, active: pc.active, used: pc.times_redeemed || 0, max: pc.max_redemptions || 0, ends: pc.expires_at || 0,
+      min: r.minimum_amount || 0, firstOnly: !!r.first_time_transaction, percent: c.percent_off || 0, amount: c.amount_off || 0, created: pc.created };
+  });
+  return reply({ ok: true, codes });
 }
 
 // ---------------- webhook ----------------

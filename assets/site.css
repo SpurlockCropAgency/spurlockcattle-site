@@ -246,3 +246,5 @@ dialog::backdrop{background:rgba(20,18,16,.55)}
 
 .mto{margin:12px 0 0;padding:10px 14px;border-left:4px solid var(--red,#A52B22);background:#FFFCF5;font-size:15px;font-weight:600;color:var(--ink,#141210)}
 .drawer .mto{margin:0 0 10px;font-size:14px}
+
+.opt:empty{display:none}
